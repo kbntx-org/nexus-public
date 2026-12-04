@@ -7,5 +7,5 @@ dependencies:
     version: 1.39.3
     repository: https://charts.hetzner.cloud
   - name: hcloud-csi
-    version: 2.24.2
+    version: 2.24.3
     repository: https://charts.hetzner.cloud
