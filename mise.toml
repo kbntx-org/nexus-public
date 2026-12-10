@@ -22,7 +22,7 @@ uv = "0.13.13"
 yq = "4.54.3"
 s5cmd = "2.3.0"
 colima = "0.10.3"
-lima = "2.3.0"
+lima = "2.3.1"
 
 
 [tasks."lock:update"]
