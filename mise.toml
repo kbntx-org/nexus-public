@@ -13,7 +13,7 @@ kubectl = "1.37.4"
 mkcert = "1.4.4"
 github-cli = "2.105.0"
 claude-code = "2.1.346"
-docker-cli = "29.10.1"
+docker-cli = "29.10.2"
 docker-compose = "v5.8.1"
 "github:docker/buildx" = { version = "v0.39.1", bin = "docker-buildx" }
 helm = "3.22.2"
