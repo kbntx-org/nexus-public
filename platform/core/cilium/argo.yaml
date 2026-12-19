@@ -5,3 +5,6 @@ namespace: kube-system
 environments:
   - env: prod
 serverSideApply: true
+providers:
+  talos:
+    valueFiles: [values.talos.yaml]

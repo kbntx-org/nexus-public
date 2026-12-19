@@ -39,6 +39,27 @@
         }
       }
     },
+    "providers": {
+      "description": "Per-provider changes, for clusters whose ArgoCD cluster Secret has a provider label. Apps run on every provider unless told otherwise.",
+      "type": "object",
+      "propertyNames": { "enum": ["hetzner", "talos"] },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "Deploy the app on this provider's clusters.",
+            "type": "boolean",
+            "default": true
+          },
+          "valueFiles": {
+            "description": "Helm value files, relative to this directory, added after the environment's value files on this provider.",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
     "manifestsValues": {
       "description": "Values file in nexus-manifests, added as the last value file: CI's deploy job writes the image tag it ships into it.",
       "type": "string",

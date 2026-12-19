@@ -30,7 +30,8 @@ than inventing a new shape.
 - **Frontends are domain-driven per page.** A page owns its root component, services, context,
   models and components. Pages never import from each other; reuse goes through `shared`.
 - **Helm:** one file per resource kind in `templates/`; environment overrides in
-  `values.<env>.yaml`; third-party software goes through an umbrella chart.
+  `values.<env>.yaml`, provider overrides in `values.<provider>.yaml` listed under `providers` in
+  `argo.yaml`; third-party software goes through an umbrella chart.
 
 ## Naming and Comments
 

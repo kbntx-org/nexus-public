@@ -1,0 +1,7 @@
+postgresCluster:
+  storageClass: local-path
+
+mimir-distributed:
+  ingester:
+    persistentVolume:
+      storageClass: local-path

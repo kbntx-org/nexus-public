@@ -4,3 +4,6 @@ project: platform
 namespace: kube-system
 environments:
   - env: prod
+providers:
+  talos:
+    enabled: false

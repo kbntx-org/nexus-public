@@ -3,3 +3,6 @@ app: atlantis
 project: platform
 environments:
   - env: prod
+providers:
+  talos:
+    valueFiles: [values.talos.yaml]

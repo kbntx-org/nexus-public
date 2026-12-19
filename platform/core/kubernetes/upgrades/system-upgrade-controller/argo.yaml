@@ -4,3 +4,6 @@ project: platform
 namespace: system-upgrade
 environments:
   - env: prod
+providers:
+  talos:
+    enabled: false

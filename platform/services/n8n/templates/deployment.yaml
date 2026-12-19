@@ -71,10 +71,10 @@ spec:
         name: n8n-data
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: hcloud-volumes
+        storageClassName: {{ .Values.storage.storageClass | quote }}
         resources:
           requests:
-            storage: 5Gi
+            storage: {{ .Values.storage.size }}
 ---
 apiVersion: v1
 kind: Service

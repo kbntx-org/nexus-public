@@ -73,13 +73,30 @@ argocd-apps:
       generators:
         - matrix:
             generators:
-              - git:
-                  repoURL: https://github.com/kbntx-org/nexus.git
-                  revision: main
-                  files:
-                    - path: '**/argo.yaml'
+              - matrix:
+                  generators:
+                    - git:
+                        repoURL: https://github.com/kbntx-org/nexus.git
+                        revision: main
+                        files:
+                          - path: '**/argo.yaml'
+                    - clusters: {}
               - list:
-                  elementsYaml: '{{ .environments | toJson }}'
+                  elementsYaml: |
+                    {{- $provider := "" }}
+                    {{- with index . "metadata" }}{{ with index . "labels" }}{{ $provider = index . "provider" }}{{ end }}{{ end }}
+                    {{- $settings := dig "providers" $provider (dict) . }}
+                    {{- $environments := list }}
+                    {{- if dig "enabled" true $settings }}
+                    {{- range .environments }}
+                    {{- $environment := deepCopy . }}
+                    {{- with dig "valueFiles" (list) $settings }}
+                    {{- $_ := set $environment "valueFiles" (concat (dig "valueFiles" (list "values.yaml") $environment) .) }}
+                    {{- end }}
+                    {{- $environments = append $environments $environment }}
+                    {{- end }}
+                    {{- end }}
+                    {{ toJson $environments }}
       # Lets auto-sync be turned off from the ArgoCD UI, during an incident or a database restore,
       # without the ApplicationSet turning it back on.
       ignoreApplicationDifferences:

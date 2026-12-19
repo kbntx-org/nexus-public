@@ -1,0 +1,5 @@
+postgresCluster:
+  storageClass: local-path
+
+storage:
+  storageClass: local-path

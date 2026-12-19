@@ -5,3 +5,6 @@ environments:
   - env: prod
 manifestsValues: workspace/values.yaml
 autoSync: false
+providers:
+  talos:
+    enabled: false
