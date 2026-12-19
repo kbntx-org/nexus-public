@@ -1,0 +1,56 @@
+locals {
+  bridge_address        = "10.0.0.1/16"
+  control_plane_host    = "nexus-control-plane.kbntx.com"
+  control_plane_address = "10.0.0.10"
+}
+
+resource "incus_network_acl" "block_home_network" {
+  name        = "block-home-network"
+  description = "Keeps the cluster out of the home network"
+
+  egress = [
+    {
+      action      = "reject"
+      destination = "192.168.0.0/16"
+      state       = "enabled"
+    },
+  ]
+}
+
+resource "incus_network" "nexus" {
+  name        = "nexus-vpc"
+  description = "Nexus cluster nodes"
+  type        = "bridge"
+
+  config = {
+    "ipv4.address"                         = local.bridge_address
+    "ipv4.nat"                             = "true"
+    "ipv6.address"                         = "none"
+    "raw.dnsmasq"                          = "host-record=${local.control_plane_host},${local.control_plane_address}"
+    "security.acls"                        = incus_network_acl.block_home_network.name
+    "security.acls.default.egress.action"  = "allow"
+    "security.acls.default.ingress.action" = "allow"
+  }
+}
+
+resource "incus_project" "nexus" {
+  name        = "nexus"
+  description = "Nexus cluster"
+
+  config = {
+    "restricted"                 = "true"
+    "restricted.networks.access" = incus_network.nexus.name
+  }
+}
+
+output "network_name" {
+  value = incus_network.nexus.name
+}
+
+output "control_plane_address" {
+  value = local.control_plane_address
+}
+
+output "project_name" {
+  value = incus_project.nexus.name
+}
