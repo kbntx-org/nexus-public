@@ -20,7 +20,7 @@ runs:
       env:
         MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         MISE_YES: '1'
-        MISE_VERSION: v2026.9.1
+        MISE_VERSION: v2026.10.17
       run: |
         if ! command -v mise >/dev/null 2>&1; then
           curl -fsSL https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh

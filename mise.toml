@@ -1,9 +1,17 @@
-min_version = "2026.9.1"
+min_version = "2026.10.17"
 
 [settings]
 lockfile = true
 locked = true
 minimum_release_age = "3d"
+lockfile_platforms = [
+  "linux-arm64",
+  "linux-arm64-musl",
+  "linux-x64",
+  "linux-x64-musl",
+  "macos-arm64",
+  "macos-x64"
+]
 
 [tools]
 opentofu = "1.13.9"
@@ -17,6 +25,7 @@ docker-cli = "29.10.2"
 docker-compose = "v5.8.1"
 "github:docker/buildx" = { version = "v0.39.1", bin = "docker-buildx" }
 helm = "3.22.2"
+talosctl = "1.14.8"
 python = "3.15.2"
 uv = "0.13.13"
 yq = "4.54.3"
@@ -24,6 +33,15 @@ s5cmd = "2.3.0"
 colima = "0.10.3"
 lima = "2.3.1"
 
+[tools."github:lxc/incus"]
+version = "v7.7.0"
+bin = "incus"
+
+[tools."github:lxc/incus".platforms]
+linux-arm64 = { asset_pattern = "bin.linux.incus.aarch64" }
+linux-x64 = { asset_pattern = "bin.linux.incus.x86_64" }
+macos-arm64 = { asset_pattern = "bin.macos.incus.aarch64" }
+macos-x64 = { asset_pattern = "bin.macos.incus.x86_64" }
 
 [tasks."lock:update"]
 run = "mise lock && mise install"

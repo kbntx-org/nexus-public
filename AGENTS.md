@@ -52,6 +52,17 @@ typescript-eslint import, and `@typescript/native` is TypeScript 7, which provid
 that runs `tsc` depends on both. Before adding any npm package or Go module, check it is still
 maintained; archived or abandoned projects are not acceptable.
 
+Lockfiles are only ever written by their tool, never edited by hand: `mise lock` for `mise.lock`,
+`pnpm i` for `pnpm-lock.yaml`, `go mod tidy` for `go.sum`, `helm dependency update` for
+`Chart.lock`, `uv lock` for `uv.lock`. `.terraform.lock.hcl` needs `tofu`, which agents never run:
+leave it to the user.
+
+**Take every chart, image and module from its upstream project.** Before concluding upstream
+publishes nothing, check its release workflows: many push charts to an OCI registry their README
+never mentions. Never use a mirror, repackage or fork without the user's approval, not even to try
+it locally; whoever publishes it controls what ArgoCD deploys. When the source is in doubt, stop and
+ask.
+
 ## Checks Before Finishing
 
 **Mandatory, never skip, even for a one-line or docs-only change.** Before every commit, amend or
