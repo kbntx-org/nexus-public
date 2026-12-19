@@ -4,6 +4,8 @@ metadata:
   name: n8n-postgres-cnpg
 spec:
   instances: 1
+  smartShutdownTimeout: 5
+  enablePDB: false
   imageName: ghcr.io/cloudnative-pg/postgresql:18.3-system-trixie
 
   storage:

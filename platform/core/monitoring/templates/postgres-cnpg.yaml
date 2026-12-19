@@ -8,6 +8,8 @@ metadata:
   {{- end }}
 spec:
   instances: 1
+  smartShutdownTimeout: 5
+  enablePDB: false
   imageName: ghcr.io/cloudnative-pg/postgresql:17.9-system-trixie
 
   storage:

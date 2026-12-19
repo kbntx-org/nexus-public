@@ -4,6 +4,9 @@ internalIngressTarget: 10.43.216.131
 certificate:
   enabled: true
 
+ingress:
+  enabled: true
+
 cilium:
   kubeProxyReplacement: true
   k8sServiceHost: nexus-control-plane.kbntx.com

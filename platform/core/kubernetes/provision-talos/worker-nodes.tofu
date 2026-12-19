@@ -1,0 +1,113 @@
+locals {
+  worker_nodes = {
+    "${local.cluster_name}-general-0" = {
+      address = "10.0.0.20"
+      cpu     = 10
+      memory  = "28GiB"
+      disk    = "200GiB"
+    }
+  }
+}
+
+resource "incus_instance" "worker" {
+  for_each = local.worker_nodes
+
+  name     = each.key
+  project  = local.incus_project
+  type     = "virtual-machine"
+  image    = incus_image.talos.fingerprint
+  profiles = []
+
+  config = {
+    "boot.autostart"       = "true"
+    "boot.stop.priority"   = "1"
+    "cloud-init.user-data" = data.talos_machine_configuration.worker[each.key].machine_configuration
+    "limits.cpu"           = tostring(each.value.cpu)
+    "limits.memory"        = each.value.memory
+    "security.secureboot"  = "false"
+  }
+
+  device {
+    name = "root"
+    type = "disk"
+
+    properties = {
+      path = "/"
+      pool = local.incus_pool
+      size = each.value.disk
+    }
+  }
+
+  device {
+    name = "config"
+    type = "disk"
+
+    properties = {
+      source = "cloud-init:config"
+    }
+  }
+
+  device {
+    name = "eth0"
+    type = "nic"
+
+    properties = {
+      network        = local.incus_network
+      "ipv4.address" = each.value.address
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [image, config["cloud-init.user-data"]]
+  }
+}
+
+data "talos_machine_configuration" "worker" {
+  for_each = local.worker_nodes
+
+  cluster_name       = local.cluster_name
+  cluster_endpoint   = local.cluster_endpoint
+  machine_type       = "worker"
+  machine_secrets    = talos_machine_secrets.nexus.machine_secrets
+  talos_version      = local.talos_config_version
+  kubernetes_version = local.kubernetes_version
+
+  config_patches = concat(
+    local.node_patches,
+    [
+      yamlencode({
+        apiVersion = "v1alpha1"
+        kind       = "HostnameConfig"
+        auto       = "off"
+        hostname   = each.key
+      }),
+      yamlencode({
+        apiVersion = "v1alpha1"
+        kind       = "KubeletConfig"
+        config = {
+          shutdownGracePeriod             = "5m"
+          shutdownGracePeriodCriticalPods = "30s"
+        }
+      }),
+    ],
+  )
+}
+
+resource "talos_machine" "worker" {
+  for_each = local.worker_nodes
+
+  node                            = each.value.address
+  endpoint                        = local.control_plane.address
+  client_configuration            = talos_machine_secrets.nexus.client_configuration
+  machine_configuration           = data.talos_machine_configuration.worker[each.key].machine_configuration
+  image                           = data.talos_image_factory_urls.nexus.urls.installer
+  drain_on_upgrade                = false
+  ignore_kubernetes_upgrade_drift = true
+
+  # The control plane relays the calls, so it has to be up first.
+  depends_on = [talos_machine.control_plane]
+
+  lifecycle {
+    replace_triggered_by = [incus_instance.worker[each.key]]
+  }
+}

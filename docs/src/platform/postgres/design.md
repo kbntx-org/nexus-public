@@ -20,6 +20,9 @@ the values switches it per environment; it is off locally.
 - **One cluster per consumer**, so an app's database lives, is backed up and is restored with it.
 - **Each consumer has its own bucket credentials**, from Vault through External Secrets, except
   Vault itself, which reads them from its bootstrap secret.
+- **Databases stop fast when their node shuts down**: clients get 5 seconds to disconnect
+  (`smartShutdownTimeout`), and `enablePDB: false` lets the node evict the only instance, which the
+  default PodDisruptionBudget would block.
 - **Data is not encrypted at rest**: Hetzner volumes have no encryption option.
 - **Backups use CNPG's in-tree `barmanObjectStore`**, which upstream deprecated for the Barman Cloud
   plugin; the templates haven't moved yet.
