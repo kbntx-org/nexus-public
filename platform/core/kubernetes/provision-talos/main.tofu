@@ -11,6 +11,9 @@ locals {
   incus_network = "nexus-vpc"
   incus_pool    = "local"
 
+  registry_host     = "registry.kbntx.com"
+  registry_username = "node"
+
   pod_subnet     = "10.42.0.0/16"
   service_subnet = "10.43.0.0/16"
 }

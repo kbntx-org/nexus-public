@@ -89,6 +89,12 @@ data "talos_machine_configuration" "worker" {
           shutdownGracePeriodCriticalPods = "30s"
         }
       }),
+      yamlencode({
+        apiVersion = "v1alpha1"
+        kind       = "UserVolumeConfig"
+        name       = "local-path-provisioner"
+        volumeType = "directory"
+      }),
     ],
   )
 }
@@ -103,6 +109,12 @@ resource "talos_machine" "worker" {
   image                           = data.talos_image_factory_urls.nexus.urls.installer
   drain_on_upgrade                = false
   ignore_kubernetes_upgrade_drift = true
+
+  on_destroy = {
+    reset    = true
+    graceful = true
+    reboot   = false
+  }
 
   # The control plane relays the calls, so it has to be up first.
   depends_on = [talos_machine.control_plane]

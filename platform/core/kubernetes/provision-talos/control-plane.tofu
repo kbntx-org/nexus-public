@@ -109,6 +109,13 @@ resource "talos_machine" "control_plane" {
   drain_on_upgrade                = false
   ignore_kubernetes_upgrade_drift = true
 
+  # Graceful would first leave etcd, which its only member can't do.
+  on_destroy = {
+    reset    = true
+    graceful = false
+    reboot   = false
+  }
+
   lifecycle {
     replace_triggered_by = [incus_instance.control_plane]
   }

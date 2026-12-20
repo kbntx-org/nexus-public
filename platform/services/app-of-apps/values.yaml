@@ -83,13 +83,13 @@ argocd-apps:
                     - clusters: {}
               - list:
                   elementsYaml: |
-                    {{- $provider := "" }}
-                    {{- with index . "metadata" }}{{ with index . "labels" }}{{ $provider = index . "provider" }}{{ end }}{{ end }}
+                    {{- $provider := "hetzner" }}
+                    {{- with index . "metadata" }}{{ with index . "labels" }}{{ with index . "provider" }}{{ $provider = . }}{{ end }}{{ end }}{{ end }}
                     {{- $settings := dig "providers" $provider (dict) . }}
                     {{- $environments := list }}
                     {{- if dig "enabled" true $settings }}
                     {{- range .environments }}
-                    {{- $environment := deepCopy . }}
+                    {{- $environment := set (deepCopy .) "provider" $provider }}
                     {{- with dig "valueFiles" (list) $settings }}
                     {{- $_ := set $environment "valueFiles" (concat (dig "valueFiles" (list "values.yaml") $environment) .) }}
                     {{- end }}
@@ -152,8 +152,20 @@ argocd-apps:
               prune: true
               selfHeal: true
             {{- end }}
+            {{- if eq .provider "talos" }}
+            # On a new cluster, apps wait for the CRDs and secrets of others that are still syncing.
+            retry:
+              limit: -1
+              backoff:
+                duration: 10s
+                factor: 2
+                maxDuration: 5m
+            {{- end }}
             syncOptions:
               - CreateNamespace=true
+              {{- if eq .provider "talos" }}
+              - SkipDryRunOnMissingResource=true
+              {{- end }}
               {{- if dig "serverSideApply" false . }}
               - ServerSideApply=true
               {{- end }}

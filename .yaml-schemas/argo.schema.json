@@ -40,7 +40,7 @@
       }
     },
     "providers": {
-      "description": "Per-provider changes, for clusters whose ArgoCD cluster Secret has a provider label. Apps run on every provider unless told otherwise.",
+      "description": "Per-provider changes, selected by the provider label on ArgoCD's cluster Secret (hetzner without one). Apps run on every provider unless told otherwise.",
       "type": "object",
       "propertyNames": { "enum": ["hetzner", "talos"] },
       "additionalProperties": {

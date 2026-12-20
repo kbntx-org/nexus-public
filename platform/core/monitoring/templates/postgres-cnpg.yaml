@@ -20,8 +20,30 @@ spec:
   superuserSecret:
     name: monitoring-secret-user-credentials
   bootstrap:
+{{- if .Values.recovery.sourcePath }}
+    recovery:
+      source: origin
+      database: grafana
+      owner: grafana
+  externalClusters:
+    - name: origin
+      barmanObjectStore:
+        destinationPath: {{ .Values.recovery.sourcePath | quote }}
+        endpointURL: {{ .Values.backup.endpointURL | quote }}
+        serverName: grafana-postgres-cnpg
+        s3Credentials:
+          accessKeyId:
+            name: monitoring-secret
+            key: backupAccessKeyId
+          secretAccessKey:
+            name: monitoring-secret
+            key: backupSecretAccessKey
+        wal:
+          compression: gzip
+{{- else }}
     initdb:
       database: grafana
+{{- end }}
 {{- if .Values.backup.enabled }}
 
   backup:

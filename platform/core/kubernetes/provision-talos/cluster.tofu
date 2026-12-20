@@ -12,6 +12,13 @@ locals {
       podSubnets     = [local.pod_subnet]
       serviceSubnets = [local.service_subnet]
     }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "RegistryAuthConfig"
+      name       = local.registry_host
+      username   = local.registry_username
+      password   = var.registry_password
+    }),
   ]
 
   kubeconfig = replace(

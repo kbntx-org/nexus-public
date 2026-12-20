@@ -17,12 +17,34 @@ spec:
   superuserSecret:
     name: vault-postgres-credentials
   bootstrap:
+{{- if .Values.recovery.sourcePath }}
+    recovery:
+      source: origin
+      database: vault
+      owner: vault
+  externalClusters:
+    - name: origin
+      barmanObjectStore:
+        destinationPath: {{ .Values.recovery.sourcePath | quote }}
+        endpointURL: {{ .Values.backup.endpointURL | quote }}
+        serverName: vault-postgres-cnpg
+        s3Credentials:
+          accessKeyId:
+            name: vault-secret
+            key: backupAccessKeyId
+          secretAccessKey:
+            name: vault-secret
+            key: backupSecretAccessKey
+        wal:
+          compression: gzip
+{{- else }}
     initdb:
       database: vault
       postInitApplicationSQLRefs:
         configMapRefs:
           - name: vault-postgres-init
             key: vault.sql
+{{- end }}
 {{- if .Values.backup.enabled }}
   backup:
     barmanObjectStore:

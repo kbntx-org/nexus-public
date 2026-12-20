@@ -16,8 +16,30 @@ spec:
   superuserSecret:
     name: n8n-secret-user-credentials
   bootstrap:
+{{- if .Values.recovery.sourcePath }}
+    recovery:
+      source: origin
+      database: n8n
+      owner: n8n
+  externalClusters:
+    - name: origin
+      barmanObjectStore:
+        destinationPath: {{ .Values.recovery.sourcePath | quote }}
+        endpointURL: {{ .Values.backup.endpointURL | quote }}
+        serverName: n8n-postgres-cnpg
+        s3Credentials:
+          accessKeyId:
+            name: n8n-secret
+            key: backupAccessKeyId
+          secretAccessKey:
+            name: n8n-secret
+            key: backupSecretAccessKey
+        wal:
+          compression: gzip
+{{- else }}
     initdb:
       database: n8n
+{{- end }}
 {{- if .Values.backup.enabled }}
   backup:
     barmanObjectStore:
