@@ -3,6 +3,9 @@ devMode: true
 backup:
   enabled: false
 
+recovery:
+  sourcePath: ''
+
 certificate:
   enabled: false
 

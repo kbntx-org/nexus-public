@@ -10,7 +10,7 @@ certificate:
   enabled: true
 
 storage:
-  storageClass: hcloud-volumes
+  storageClass: local-path
   size: 20Gi
 
 networkPolicy:

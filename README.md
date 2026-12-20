@@ -17,7 +17,7 @@ everything running on it from this repo. It hosts the apps published under
 ## Stack
 
 - **Apps**: React, Go, TypeScript, Nx monorepo
-- **Infrastructure**: Hetzner Cloud, k3s, Cilium, OpenTofu, Ansible
+- **Infrastructure**: Incus, Talos Linux, Cilium, OpenTofu
 - **GitOps & CI/CD**: ArgoCD (app-of-apps), GitHub Actions
 - **Traffic & access**: Cloudflare Tunnel and Zero Trust, Traefik, cert-manager, external-dns
 - **Secrets**: Vault, External Secrets Operator

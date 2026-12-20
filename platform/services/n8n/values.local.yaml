@@ -1,6 +1,9 @@
 backup:
   enabled: false
 
+recovery:
+  sourcePath: ''
+
 certificate:
   enabled: false
 

@@ -3,6 +3,3 @@ app: n8n
 project: platform
 environments:
   - env: prod
-providers:
-  talos:
-    valueFiles: [values.talos.yaml]

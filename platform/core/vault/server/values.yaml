@@ -11,15 +11,15 @@ certificate:
   enabled: true
 
 postgresCluster:
-  storageClass: hcloud-volumes
+  storageClass: local-path
 
 backup:
   enabled: true
-  destinationPath: s3://nexus-database-backups/vault-cnpg
+  destinationPath: s3://nexus-database-backups/talos/vault-cnpg
   endpointURL: https://2bde0126da63a3a9c94029d14ea380db.eu.r2.cloudflarestorage.com
 
 recovery:
-  sourcePath: ''
+  sourcePath: s3://nexus-database-backups/vault-cnpg
 
 networkPolicy:
   enabled: true
