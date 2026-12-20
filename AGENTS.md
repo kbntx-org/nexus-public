@@ -36,8 +36,10 @@ than inventing a new shape.
 
 - No abbreviations or acronyms in identifiers, no single-letter variables (except Go receivers,
   `i`/`j` in `sort.Slice`, `err`, `ctx`), no magic numbers or strings.
-- **The default is no comment.** Comment only a special case the code cannot express: a non-obvious
-  _why_, a hidden constraint, or a workaround.
+- **The default is no comment**, in YAML, Helm values and OpenTofu as much as in code. Comment only
+  a unique case or special behavior the code cannot express, such as a hidden constraint or a
+  workaround. Never explain what a setting does or why you are adding it: that goes in the PR
+  description.
 - TypeScript: one source of truth per closed set of values; define an `enum` and derive types and
   runtime lists from it.
 - Go: interfaces live in the package that uses them.

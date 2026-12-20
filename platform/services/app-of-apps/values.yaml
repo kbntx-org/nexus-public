@@ -142,6 +142,7 @@ argocd-apps:
             # On a new cluster, apps wait for the CRDs and secrets of others that are still syncing.
             retry:
               limit: -1
+              refresh: true
               backoff:
                 duration: 10s
                 factor: 2

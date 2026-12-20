@@ -116,6 +116,7 @@ argo-cd:
       server.dex.server.strict.tls: false
       dexserver.disable.tls: 'true'
       reposerver.repo.cache.expiration: '1h'
+      controller.sync.timeout.seconds: '900'
 
 networkPolicy:
   enabled: true
