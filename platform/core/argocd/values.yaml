@@ -4,6 +4,9 @@ global:
 certificate:
   enabled: true
 
+externalSecrets:
+  enabled: true
+
 ingress:
   enabled: true
 
