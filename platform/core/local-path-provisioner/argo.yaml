@@ -3,6 +3,3 @@ app: local-path-provisioner
 project: platform
 environments:
   - env: prod
-providers:
-  hetzner:
-    enabled: false

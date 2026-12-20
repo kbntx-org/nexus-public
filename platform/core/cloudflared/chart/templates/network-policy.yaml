@@ -2,11 +2,11 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: k3s-tunnel
+  name: nexus-tunnel
 spec:
   podSelector:
     matchLabels:
-      app: k3s-tunnel
+      app: nexus-tunnel
   policyTypes:
     - Ingress
     - Egress

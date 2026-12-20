@@ -1,9 +1,0 @@
-dependencies:
-- name: hcloud-cloud-controller-manager
-  repository: https://charts.hetzner.cloud
-  version: 1.39.3
-- name: hcloud-csi
-  repository: https://charts.hetzner.cloud
-  version: 2.24.3
-digest: sha256:16cf06a788ce81e3fb00453e606eba9699f997f5b309900992857669537863b1
-generated: "2026-12-04T05:04:43.824059112Z"

@@ -73,30 +73,17 @@ argocd-apps:
       generators:
         - matrix:
             generators:
-              - matrix:
-                  generators:
-                    - git:
-                        repoURL: https://github.com/kbntx-org/nexus.git
-                        revision: main
-                        files:
-                          - path: '**/argo.yaml'
-                    - clusters: {}
+              - git:
+                  repoURL: https://github.com/kbntx-org/nexus.git
+                  revision: main
+                  files:
+                    - path: '**/argo.yaml'
+                    # Not supported on Talos. Delete Sysbox once CI can push images again: removing the Nx
+                    # project rebuilds every image.
+                    - path: platform/core/sysbox/deploy/argo.yaml
+                      exclude: true
               - list:
-                  elementsYaml: |
-                    {{- $provider := "hetzner" }}
-                    {{- with index . "metadata" }}{{ with index . "labels" }}{{ with index . "provider" }}{{ $provider = . }}{{ end }}{{ end }}{{ end }}
-                    {{- $settings := dig "providers" $provider (dict) . }}
-                    {{- $environments := list }}
-                    {{- if dig "enabled" true $settings }}
-                    {{- range .environments }}
-                    {{- $environment := set (deepCopy .) "provider" $provider }}
-                    {{- with dig "valueFiles" (list) $settings }}
-                    {{- $_ := set $environment "valueFiles" (concat (dig "valueFiles" (list "values.yaml") $environment) .) }}
-                    {{- end }}
-                    {{- $environments = append $environments $environment }}
-                    {{- end }}
-                    {{- end }}
-                    {{ toJson $environments }}
+                  elementsYaml: '{{ toJson .environments }}'
       # Lets auto-sync be turned off from the ArgoCD UI, during an incident or a database restore,
       # without the ApplicationSet turning it back on.
       ignoreApplicationDifferences:
@@ -152,7 +139,6 @@ argocd-apps:
               prune: true
               selfHeal: true
             {{- end }}
-            {{- if eq .provider "talos" }}
             # On a new cluster, apps wait for the CRDs and secrets of others that are still syncing.
             retry:
               limit: -1
@@ -160,12 +146,9 @@ argocd-apps:
                 duration: 10s
                 factor: 2
                 maxDuration: 5m
-            {{- end }}
             syncOptions:
               - CreateNamespace=true
-              {{- if eq .provider "talos" }}
               - SkipDryRunOnMissingResource=true
-              {{- end }}
               {{- if dig "serverSideApply" false . }}
               - ServerSideApply=true
               {{- end }}

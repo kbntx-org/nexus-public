@@ -3,7 +3,7 @@
 My personal internal developer platform to deploy apps in production and experiment with modern
 tooling and technologies.
 
-The platform is GitOps-driven: OpenTofu provisions a k3s cluster on Hetzner, and ArgoCD reconciles
+The platform is GitOps-driven: OpenTofu provisions a Talos cluster on Incus, and ArgoCD reconciles
 everything running on it from this repo. It hosts the apps published under
 [kbntx.com](https://kbntx.com).
 

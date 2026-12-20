@@ -44,7 +44,6 @@ zot:
                   "cloudflare-controller",
                   "documentation",
                   "kiln",
-                  "sysbox-deploy-k8s",
                   "workspace"
                 ],
                 "keepTags": [{ "mostRecentlyPushedCount": 3 }]

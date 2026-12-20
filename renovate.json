@@ -43,11 +43,6 @@
       "groupName": "monitoring sub-charts"
     },
     {
-      "matchManagers": ["helmv3"],
-      "matchFileNames": ["platform/core/hetzner-cloud-controller/Chart.yaml"],
-      "groupName": "hetzner-cloud-controller sub-charts"
-    },
-    {
       "matchManagers": ["terraform"],
       "matchDepTypes": ["required_version"],
       "overrideDepName": "opentofu/opentofu",
@@ -58,17 +53,6 @@
       "matchManagers": ["mise"],
       "matchDepNames": ["opentofu"],
       "groupName": "opentofu"
-    },
-    {
-      "matchFileNames": ["platform/core/kubernetes/upgrades/plans/values.yaml"],
-      "matchUpdateTypes": ["minor", "major"],
-      "enabled": false
-    },
-    {
-      "matchFileNames": ["platform/core/kubernetes/upgrades/plans/values.yaml"],
-      "matchUpdateTypes": ["patch"],
-      "automerge": false,
-      "groupName": "k3s"
     }
   ],
   "customManagers": [
@@ -77,13 +61,6 @@
       "fileMatch": ["^\\.github/actions/setup-warp/action\\.yaml$"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) registryUrl=(?<registryUrl>\\S+)\\s+WARP_VERSION: (?<currentValue>\\S+)"
-      ]
-    },
-    {
-      "customType": "regex",
-      "fileMatch": ["^platform/core/kubernetes/upgrades/plans/values\\.yaml$"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+k3sVersion:\\s*(?<currentValue>\\S+)"
       ]
     },
     {

@@ -1,7 +1,7 @@
 apiVersion: cloudflare.kbntx.com/v1alpha1
 kind: Tunnel
 metadata:
-  name: k3s
+  name: nexus
 spec:
   routes:
     - 10.43.0.0/16
