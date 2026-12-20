@@ -15,6 +15,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: traefik-ingress
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: external-secrets
       ports:
         - port: 8200
           protocol: TCP

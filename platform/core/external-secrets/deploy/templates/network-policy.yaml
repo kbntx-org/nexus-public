@@ -30,6 +30,16 @@ spec:
     - ports:
         - port: 6443
           protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: vault
+          podSelector:
+            matchLabels:
+              app: vault
+      ports:
+        - port: 8200
+          protocol: TCP
     # vault.kbntx.com resolves to Traefik's internal entrypoint.
     - to:
         - namespaceSelector:
