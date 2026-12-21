@@ -31,5 +31,5 @@ the values switches it per environment; it is off locally.
 
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/cloudnative-pg" target="_blank" rel="noopener"><code>platform/core/cloudnative-pg/</code></a>
   — the operator
-- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/n8n/templates/postgres-cnpg.yaml" target="_blank" rel="noopener"><code>n8n/templates/postgres-cnpg.yaml</code></a>
+- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/monitoring/templates/postgres-cnpg.yaml" target="_blank" rel="noopener"><code>monitoring/templates/postgres-cnpg.yaml</code></a>
   — a consumer's `Cluster` and `ScheduledBackup`

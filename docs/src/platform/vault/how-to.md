@@ -13,7 +13,7 @@ Write it in the `platform` KV mount under the key named after the app's namespac
 ## Use a secret in a chart
 
 Copy an existing `templates/secrets.yaml`, such as
-<a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/n8n/templates/secrets.yaml" target="_blank" rel="noopener"><code>n8n/templates/secrets.yaml</code></a>:
+<a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/atlantis/templates/secrets.yaml" target="_blank" rel="noopener"><code>atlantis/templates/secrets.yaml</code></a>:
 
 ```yaml
 apiVersion: v1

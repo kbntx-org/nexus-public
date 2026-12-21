@@ -134,7 +134,7 @@ works end to end. After a replace, `ContinuousArchiving` is `True` in the cluste
 
 ## References
 
-- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/n8n/templates/postgres-cnpg.yaml" target="_blank" rel="noopener"><code>n8n/templates/postgres-cnpg.yaml</code></a>
+- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/monitoring/templates/postgres-cnpg.yaml" target="_blank" rel="noopener"><code>monitoring/templates/postgres-cnpg.yaml</code></a>
   — a consumer to copy settings from
 
 **External**:

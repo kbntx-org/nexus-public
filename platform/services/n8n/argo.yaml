@@ -1,5 +1,0 @@
-# yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
-app: n8n
-project: platform
-environments:
-  - env: prod
