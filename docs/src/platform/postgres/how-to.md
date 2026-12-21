@@ -27,7 +27,13 @@ back, see [Restore a backup](restore-a-backup.md).
 
 ## Connect to a database
 
-Over WARP, the `<cluster>-rw` Service is reachable directly. For a shell:
+From a database client, forward the port and connect to `localhost:5432`:
+
+```sh
+kubectl port-forward -n <namespace> svc/<cluster>-rw 5432:5432
+```
+
+For a shell:
 
 ```sh
 kubectl exec -it -n <namespace> <cluster>-1 -- psql -U postgres -d <database>

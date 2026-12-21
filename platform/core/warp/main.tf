@@ -64,14 +64,5 @@ resource "cloudflare_zero_trust_device_default_profile" "default_profile" {
 resource "cloudflare_zero_trust_device_default_profile_local_domain_fallback" "default_profile" {
   account_id = local.cloudflare_account_id
 
-  domains = concat(
-    local.default_local_domains,
-    [
-      {
-        suffix      = "svc.cluster.local"
-        description = "Access kubernetes services directly"
-        dns_server  = ["10.43.0.10"]
-      }
-    ]
-  )
+  domains = local.default_local_domains
 }
