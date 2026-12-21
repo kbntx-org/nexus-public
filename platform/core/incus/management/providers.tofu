@@ -6,6 +6,11 @@ terraform {
       source  = "lxc/incus"
       version = "~> 1.2"
     }
+
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.29"
+    }
   }
 }
 
@@ -15,6 +20,10 @@ provider "incus" {
   remote {
     name = "nuc"
   }
+}
+
+provider "cloudflare" {
+  api_token = var.cloudflare_api_token
 }
 
 terraform {

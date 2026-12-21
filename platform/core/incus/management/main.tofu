@@ -1,7 +1,13 @@
 locals {
   bridge_address        = "10.0.0.1/16"
+  incus_address         = split("/", local.bridge_address)[0]
   control_plane_host    = "nexus-control-plane.kbntx.com"
   control_plane_address = "10.0.0.10"
+
+  dnsmasq_records = [
+    "host-record=${local.control_plane_host},${local.control_plane_address}",
+    "host-record=${local.incus_host},${local.incus_address}",
+  ]
 }
 
 resource "incus_network_acl" "block_home_network" {
@@ -26,7 +32,7 @@ resource "incus_network" "nexus" {
     "ipv4.address"                         = local.bridge_address
     "ipv4.nat"                             = "true"
     "ipv6.address"                         = "none"
-    "raw.dnsmasq"                          = "host-record=${local.control_plane_host},${local.control_plane_address}"
+    "raw.dnsmasq"                          = join("\n", local.dnsmasq_records)
     "security.acls"                        = incus_network_acl.block_home_network.name
     "security.acls.default.egress.action"  = "allow"
     "security.acls.default.ingress.action" = "allow"

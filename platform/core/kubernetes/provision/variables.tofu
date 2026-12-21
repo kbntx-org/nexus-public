@@ -4,7 +4,7 @@ variable "state_passphrase" {
   sensitive   = true
 }
 
-variable "registry_password" {
+variable "registry_node_password" {
   description = "Password the nodes use to pull images from the platform's registry"
   type        = string
   sensitive   = true

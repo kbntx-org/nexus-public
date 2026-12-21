@@ -1,7 +1,7 @@
 locals {
   cloudflare_account_id = "2bde0126da63a3a9c94029d14ea380db"
   bastion_address       = "10.0.0.5"
-  control_plane_route   = "10.0.0.10/32"
+  vpc_route             = "10.0.0.0/16"
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "bastion" {
@@ -15,11 +15,11 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "bastion" {
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.bastion.id
 }
 
-resource "cloudflare_zero_trust_tunnel_cloudflared_route" "control_plane" {
+resource "cloudflare_zero_trust_tunnel_cloudflared_route" "vpc" {
   account_id = local.cloudflare_account_id
-  network    = local.control_plane_route
+  network    = local.vpc_route
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.bastion.id
-  comment    = "Nexus control plane on the NUC"
+  comment    = "Nexus VPC on the NUC"
 }
 
 resource "incus_instance" "bastion" {

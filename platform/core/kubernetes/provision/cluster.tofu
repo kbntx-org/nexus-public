@@ -17,7 +17,7 @@ locals {
       kind       = "RegistryAuthConfig"
       name       = local.registry_host
       username   = local.registry_username
-      password   = var.registry_password
+      password   = var.registry_node_password
     }),
   ]
 
