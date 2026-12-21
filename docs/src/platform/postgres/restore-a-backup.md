@@ -91,9 +91,10 @@ backups.
    kubectl get backup -n <namespace> <cluster>-before-restore -w
    ```
 
-3. On `main`, without syncing: replace `bootstrap.initdb` in `postgres-cnpg.yaml` with the
-   `bootstrap.recovery` and `externalClusters` blocks above, reading the **current** path, and point
-   `backup.destinationPath` at a **new** one (`s3://<bucket>/<consumer>-cnpg-<yyyymmdd>`).
+3. On `main`, without syncing, edit the chart's `values.yaml`: set `recovery.sourcePath` to the
+   **current** `backup.destinationPath`, then point `backup.destinationPath` at a **new** one
+   (`s3://<bucket>/<consumer>-cnpg-<yyyymmdd>`). For a point in time, also add `recoveryTarget` to
+   `bootstrap.recovery` in `postgres-cnpg.yaml`.
 4. Stop the consumer and delete the cluster:
 
    ```sh
@@ -103,14 +104,13 @@ backups.
    ```
 
 5. Sync the app in the ArgoCD UI, then [verify](#verify).
-6. Put `bootstrap.initdb` back (CNPG reads `bootstrap` only at creation), keep the new path, push
-   and turn auto-sync back on.
+6. Set `recovery.sourcePath` back to `''` (CNPG reads `bootstrap` only at creation), remove any
+   `recoveryTarget`, keep the new `backup.destinationPath`, push and turn auto-sync back on.
 
 !!! warning "Not yet exercised"
 
-    The replace path hasn't been run end to end. Watch whether CNPG accepts switching `bootstrap`
-    back in step 6 (if not, leave the recovery blocks until the next rebuild) and whether step 4
-    removed the PVCs. Update this page with what you observe.
+    The replace path hasn't been run end to end. Watch whether step 4 removed the PVCs, and update
+    this page with what you observe.
 
 ## Verify
 

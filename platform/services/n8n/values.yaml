@@ -20,7 +20,7 @@ backup:
   endpointURL: https://2bde0126da63a3a9c94029d14ea380db.eu.r2.cloudflarestorage.com
 
 recovery:
-  sourcePath: s3://nexus-database-backups/n8n-cnpg
+  sourcePath: ''
 
 networkPolicy:
   enabled: true
