@@ -1,4 +1,4 @@
-FROM squidfunk/mkdocs-material:9.8.2 AS base
+FROM squidfunk/mkdocs-material:9.8.3 AS base
 
 RUN pip install \
       mkdocs-awesome-nav \
