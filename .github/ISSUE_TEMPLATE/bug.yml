@@ -1,40 +1,18 @@
 name: Bug
 description: Something is broken or behaves differently than documented
-labels: [bug]
+type: Bug
 body:
-  - type: dropdown
-    id: area
+  - type: textarea
+    id: description
     attributes:
-      label: Area
-      options:
-        - platform/core
-        - platform/services
-        - docs
-        - CI / tooling
+      label: Description
+      description: What happens, and what should happen instead.
     validations:
       required: true
   - type: textarea
-    id: expected
+    id: reproduce
     attributes:
-      label: Expected behavior
+      label: How to reproduce
+      description: Steps, logs, error messages, and whether it happens locally or in production.
     validations:
       required: true
-  - type: textarea
-    id: actual
-    attributes:
-      label: Actual behavior
-      description: Include error messages and logs.
-    validations:
-      required: true
-  - type: textarea
-    id: reproduction
-    attributes:
-      label: Steps to reproduce
-      description: Exact commands or clicks, and whether this happens locally or in production.
-    validations:
-      required: true
-  - type: textarea
-    id: hints
-    attributes:
-      label: Suspected cause or relevant files
-      description: Optional. Paths, commits or hypotheses that narrow the search.

@@ -115,17 +115,30 @@ Features and bugs are tracked as GitHub issues and shipped as stacked PRs (`gh s
 changes that depend on each other; an unrelated change gets its own branch and PR from `main`, so
 PRs are never coupled. The user opens the PRs; never open, push or submit one unless asked.
 
-- **Kicking off a feature or bug:** create the issue with `gh issue create --body-file`. `gh` can't
-  render the issue forms in `.github/ISSUE_TEMPLATE/`, so use the matching form's field labels as
-  `##` headings and fill each with concrete content (goal, scope with real paths, verifiable
-  acceptance criteria). Pick labels from `gh label list`; never invent one. Give the user the URL.
+- **Kicking off a feature or bug:** create the issue with `gh issue create --body-file`, setting its
+  type with `--type` (`Task` or `Bug`). Title it `<Area> - <short summary>`, the area being the
+  component touched (`Postgres`, `Atlantis`, `Local environment`, `Docs`), in plain words with no
+  jargon such as "spike". `gh` can't render the issue forms in `.github/ISSUE_TEMPLATE/`, so use the
+  matching form's field labels as `##` headings: `Why` and `Requirements` for a task, `Description`
+  and `How to reproduce` for a bug. Keep them brief and concrete, with real paths. Pick labels from
+  `gh label list`; never invent one. Give the user the URL.
+- **Epics only for delimited projects:** an epic is a `Task` issue whose sub-issues are the work,
+  and it exists only when the whole has a clear end ("kind is gone from the repo"). State that end
+  in the epic's requirements and attach sub-issues with `gh issue create --parent <epic>`. Ongoing
+  themes such as alerting, backups or hardening are standalone issues grouped by their label
+  (`observability`, `reliability`, `security`, `costs`), never an epic.
 - **Routine work needs no issue:** recurring maintenance such as a docs audit, dependency bumps or
   formatting fixes goes straight to a branch and PR, with no issue to create or link.
-- **Assignee, project and status:** every issue and PR is assigned to the user (`--assignee @me` or
-  `gh issue edit` / `gh pr edit --add-assignee @me`). Only issues, not PRs, go in the `Nexus`
-  project (`gh project item-add 1 --owner kbntx-org --url <url>`), with Status set to `Backlog` or
-  `In Progress` (`gh project item-edit`). `gh project` needs the `read:project` and `project` token
-  scopes (`gh auth refresh -s read:project,project`).
+- **Assignee, project, status and priority:** every issue and PR is assigned to the user
+  (`--assignee @me` or `gh issue edit` / `gh pr edit --add-assignee @me`). Only issues, not PRs, go
+  in the `Nexus` project (`gh project item-add 2 --owner kbntx-org --url <url>`), with Status set
+  through `gh project item-edit`: `Backlog`, `Ready` once it can be picked up, or `In progress` when
+  work starts. `gh project` needs the `read:project` and `project` token scopes
+  (`gh auth refresh -s read:project,project`). Priority is an organization issue field, not a
+  project one: `Urgent` when something is broken or data is at risk, `High` for what comes next,
+  `Medium` for soon, `Low` for someday. Set it with the `setIssueFieldValue` GraphQL mutation,
+  looking up the field and option ids with `organization(login: "kbntx-org") { issueFields }`.
+  Issues are not sized.
 - **One commit per PR:** every PR is a single commit, even a lone PR shipped as a one-PR stack. Fold
   follow-up changes into that commit (amend) instead of adding commits.
 - **Linking:** every PR that has an issue mentions it in the description (`Closes #<n>` or
