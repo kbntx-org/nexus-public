@@ -51,6 +51,14 @@ provision:
       dpkg -s libatomic1 >/dev/null 2>&1 && exit 0
       DEBIAN_FRONTEND=noninteractive apt-get update
       DEBIAN_FRONTEND=noninteractive apt-get install -y libatomic1
+  - mode: system
+    script: |
+      #!/bin/sh
+      set -eu
+      # Talos in Docker needs a newer kernel than Ubuntu 24.04's 6.8 to boot; it runs after the next restart.
+      dpkg -s linux-image-virtual-hwe-24.04 >/dev/null 2>&1 && exit 0
+      DEBIAN_FRONTEND=noninteractive apt-get update
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends linux-image-virtual-hwe-24.04
   - mode: after-boot
     script: |
       #!/bin/sh

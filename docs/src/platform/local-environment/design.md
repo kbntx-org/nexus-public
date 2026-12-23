@@ -2,11 +2,11 @@
 title: Local environment design
 ---
 
-The local environment is a real Kubernetes cluster
-(<a href="https://kind.sigs.k8s.io/" target="_blank" rel="noopener">kind</a>) driven by
-<a href="https://tilt.dev/" target="_blank" rel="noopener">Tilt</a>, running the same ingress
-controller and Helm charts as production. A `docker compose` setup was rejected because it drifts
-from production; here a change is tested on the same pieces before it ships.
+The local environment is a real Kubernetes cluster on
+<a href="https://www.talos.dev/" target="_blank" rel="noopener">Talos</a>, the node OS production
+runs, driven by <a href="https://tilt.dev/" target="_blank" rel="noopener">Tilt</a>, with the same
+CNI, ingress controller and Helm charts as production. A `docker compose` setup was rejected because
+it drifts from production; here a change is tested on the same pieces before it ships.
 
 ## How it's set up
 
@@ -16,8 +16,8 @@ from production; here a change is tested on the same pieces before it ships.
 
 Everything runs inside a
 <a href="https://github.com/abiosoft/colima" target="_blank" rel="noopener">Colima</a> VM: the
-checkout, Docker, kind, Tilt and any AI agent. Only the browser and the editor (VS Code Remote -
-SSH) stay on the host. The root `Tiltfile` is a thin entrypoint; the setup lives in
+checkout, Docker, the Talos node, Tilt and any AI agent. Only the browser and the editor (VS Code
+Remote - SSH) stay on the host. The root `Tiltfile` is a thin entrypoint; the setup lives in
 `platform/core/local/`: `platform.tilt` for core infra, `apps.tilt` for apps, `mcp.tilt` for the MCP
 servers agents use and `lib.tilt` for shared helpers. Core infra always runs; apps, monitoring and
 the MCP servers are opt-in.
@@ -28,6 +28,19 @@ the MCP servers are opt-in.
   without reaching the host's files, keychain or trust store, and a broken toolchain is fixed by
   recreating the VM. Running on a laptop with Docker still works, with nothing between an agent and
   the machine.
+- **Talos over kind**, so the node OS, Pod Security setup and CNI match production: kind ran its own
+  CNI and kube-proxy, and a chart that worked there could break on Cilium. The cluster is a single
+  Talos node in Docker, created by `talosctl cluster create docker`.
+- **Cilium is a Tilt resource**, as in production where ArgoCD installs it: the node has no CNI and
+  stays `NotReady`, with every pod `Pending`, until Tilt installs it.
+- **Talos in Docker needs a recent kernel.** Ubuntu 24.04's 6.8 kernel can't build the node's `/etc`
+  overlay, so the VM installs the newer HWE kernel line on its first boot.
+- **A `hostPath` volume lives under `/var/mnt/host-path`** (rustfs uses
+  `/var/mnt/host-path/rustfs`): the node's root filesystem is read-only, and the kubelet can write
+  only to Talos user volumes, so `local.sh` creates a directory-backed one, as production mounts its
+  volumes under `/var/mnt`.
+- **The node gets 12 CPUs and 24 GiB** (`NODE_CPUS`, `NODE_MEMORY` in `local.sh`): `talosctl`
+  defaults to 2 CPUs and 2 GiB, which the core infra alone exhausts.
 - **Tilt over plain manifests**: Tiltfiles are Starlark, so image builds, chart dependencies and
   live-update rules are shared functions, and file changes sync into running containers without a
   rebuild.

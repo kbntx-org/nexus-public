@@ -13,7 +13,7 @@ privateBuckets:
 
 hostPath:
   enabled: true
-  path: /data/rustfs
+  path: /var/mnt/host-path/rustfs
 
 apiIngressHost: s3.localhost
 consoleIngressHost: s3-console.localhost

@@ -1,0 +1,12 @@
+hubbleHost: hubble.localhost
+
+certificate:
+  enabled: false
+
+cilium:
+  k8sServiceHost: localhost
+  k8sServicePort: 7445
+  hubble:
+    metrics:
+      serviceMonitor:
+        enabled: false

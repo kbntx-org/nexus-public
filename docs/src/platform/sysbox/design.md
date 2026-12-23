@@ -3,18 +3,15 @@ title: Sysbox design
 ---
 
 <a href="https://github.com/nestybox/sysbox" target="_blank" rel="noopener">Sysbox</a> is a
-container runtime that lets a container run its own Docker daemon, even a kind cluster, inside a
-user namespace. The alternatives, `privileged: true` or a mounted Docker socket, hand the container
-root on the host.
+container runtime that lets a container run its own Docker daemon, even a Kubernetes cluster, inside
+a user namespace. The alternatives, `privileged: true` or a mounted Docker socket, hand the
+container root on the host.
 
 ## How it's set up
 
-- **In the cluster**, ArgoCD deploys an installer DaemonSet on nodes labeled `sysbox-install=yes`.
-  It registers a `sysbox-runc` `RuntimeClass` that pods opt into with `runtimeClassName`. Only the
-  tainted `workspace` pool carries the label, so no production node changes runtime.
-- **In the local VM**, Colima's boot scripts install it, so an autonomous task gets a whole
-  environment of its own (see
-  [Run an isolated environment](../local-environment/how-to.md#run-an-isolated-environment)).
+ArgoCD deploys an installer DaemonSet on nodes labeled `sysbox-install=yes`. It registers a
+`sysbox-runc` `RuntimeClass` that pods opt into with `runtimeClassName`. Only the tainted
+`workspace` pool carries the label, so no production node changes runtime.
 
 ## Decisions and gotchas
 
@@ -30,5 +27,3 @@ root on the host.
 
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/sysbox" target="_blank" rel="noopener"><code>platform/core/sysbox/</code></a>
   — installer image, patched script, containerd drop-in and DaemonSet chart
-- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/local/colima.yaml" target="_blank" rel="noopener"><code>platform/core/local/colima.yaml</code></a>
-  — the VM's Sysbox install

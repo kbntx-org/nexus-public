@@ -25,8 +25,8 @@ sends only what its policy allows:
 
 ## Decisions and gotchas
 
-- **Standard `NetworkPolicy`, not `CiliumNetworkPolicy`**, so the same policies hold in kind, where
-  Cilium can't run (it needs BPF privileges a Sysbox container lacks).
+- **Standard `NetworkPolicy`, not `CiliumNetworkPolicy`**, so a policy doesn't depend on the CNI and
+  a chart needs no Cilium CRD to install.
 - **Host-network peers are matched by port alone.** The API server, the kubelet or a node pulling
   through Traefik have node IPs, which an `ipBlock` matches only on Cilium with
   `policyCIDRMatchMode: nodes`. A rule with `ports` and no peer works on every CNI.

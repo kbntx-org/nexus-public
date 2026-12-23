@@ -95,12 +95,8 @@ Never read or edit gitignored files that may hold secrets or local config (`.env
 their `.example` or `.base` counterpart. Never run `tofu` or `terraform` (`plan`, `apply`,
 `destroy`) and never touch a live cluster.
 
-Development happens in a Colima VM where the `sysbox-runc` Docker runtime is installed. An
-autonomous task that needs its own environment (a task on a git worktree, for example) runs in a
-`docker run --runtime=sysbox-runc` container, which can run its own Docker daemon, kind cluster and
-Tilt (`platform/core/local/local.sh create`, then `tilt up`) without touching the VM's cluster or
-clashing with its ports. Never use `--privileged` or mount the Docker socket
-(`/var/run/docker.sock`) into a container: both give it control of the VM. Use sysbox instead.
+Development happens in a Colima VM. Never use `--privileged` or mount the Docker socket
+(`/var/run/docker.sock`) into a container: both give it control of the VM.
 
 ## Working Mode
 

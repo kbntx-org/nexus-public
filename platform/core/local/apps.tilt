@@ -7,7 +7,6 @@ NODE_VERSION = mise_tool_version('node')
 PNPM_VERSION = mise_tool_version('pnpm')
 GO_VERSION = mise_tool_version('go')
 
-# ── Docs ──────────────────────────────────────────────────────────────────────
 buildkit_build(
   'documentation',
   root_path('docs'),
@@ -33,7 +32,6 @@ helm_resource(
   labels=['1-Product'],
 )
 
-# ── Kiln ──────────────────────────────────────────────────────────────────────
 buildkit_build(
   'kiln',
   root_path('platform/services/kiln/server'),

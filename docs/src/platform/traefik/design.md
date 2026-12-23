@@ -21,7 +21,7 @@ Traefik has two kinds of entry point in production:
   `external-dns/enabled=true` label, so its hostname resolves to it.
 
 A route that sets no `entryPoints` is internal. Locally, routes use the default `web` and
-`websecure` entry points, behind NodePorts kind publishes on 80 and 443.
+`websecure` entry points, behind NodePorts the Talos node publishes on 80 and 443.
 
 ## Decisions and gotchas
 

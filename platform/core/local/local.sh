@@ -4,16 +4,20 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
-CLUSTER_NAME="kind"
-REGISTRY_NAME="kind-registry"
+CLUSTER_NAME="nexus-local"
+REGISTRY_NAME="local-registry"
 REGISTRY_PORT="5000"
-BUILDER_NAME="kind-builder"
-KUBERNETES_VERSION="v1.36.1"
+BUILDER_NAME="local-builder"
+KUBERNETES_VERSION="v1.36.4"
+NODE_CPUS="12"
+NODE_MEMORY="24GiB"
+HOST_PATH_VOLUME="host-path"
 POD_SUBNET="10.42.0.0/16"
 SERVICE_SUBNET="10.43.0.0/16"
 WEB_NODE_PORT="30080"
 WEBSECURE_NODE_PORT="30443"
-KUBE_CONTEXT="kind-${CLUSTER_NAME}"
+KUBE_CONTEXT="admin@${CLUSTER_NAME}"
+TALOS_CONFIG="${HOME}/.talos/${CLUSTER_NAME}.yaml"
 TRAEFIK_NAMESPACE="traefik"
 TLS_SECRET_NAME="default-tls"
 TLS_CERTIFICATE_DOMAINS=("localhost")
@@ -74,11 +78,79 @@ create_buildx_builder() {
     docker buildx create --name "${BUILDER_NAME}" --driver docker-container --bootstrap
   fi
 
-  local builderContainerName="buildx_buildkit_${BUILDER_NAME}0"
-  echo "Connecting buildx builder to kind network..."
-  if [ "$(docker inspect -f='{{json .NetworkSettings.Networks.kind}}' "${builderContainerName}")" = 'null' ]; then
-    docker network connect "kind" "${builderContainerName}"
+  connect_to_cluster_network "buildx_buildkit_${BUILDER_NAME}0"
+}
+
+connect_to_cluster_network() {
+  local containerName="$1"
+
+  echo "Connecting '${containerName}' to the '${CLUSTER_NAME}' network..."
+  if [ "$(docker inspect -f="{{json (index .NetworkSettings.Networks \"${CLUSTER_NAME}\")}}" "${containerName}")" = 'null' ]; then
+    docker network connect "${CLUSTER_NAME}" "${containerName}"
   fi
+}
+
+create_cluster() {
+  if docker network inspect "${CLUSTER_NAME}" &> /dev/null; then
+    echo "Talos cluster '${CLUSTER_NAME}' already exists."
+    return
+  fi
+
+  echo "Creating Talos cluster '${CLUSTER_NAME}' (Kubernetes ${KUBERNETES_VERSION})..."
+  talosctl cluster create docker \
+    --name "${CLUSTER_NAME}" \
+    --kubernetes-version "${KUBERNETES_VERSION}" \
+    --workers 0 \
+    --cpus-controlplanes "${NODE_CPUS}" \
+    --memory-controlplanes "${NODE_MEMORY}" \
+    --talosconfig-destination "${TALOS_CONFIG}" \
+    --exposed-ports "80:${WEB_NODE_PORT}/tcp,443:${WEBSECURE_NODE_PORT}/tcp" \
+    --config-patch "$(cat <<EOF
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+\$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+podSubnets:
+  - ${POD_SUBNET}
+serviceSubnets:
+  - ${SERVICE_SUBNET}
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: ${REGISTRY_NAME}:${REGISTRY_PORT}
+endpoints:
+  - url: http://${REGISTRY_NAME}:${REGISTRY_PORT}
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: ${HOST_PATH_VOLUME}
+volumeType: directory
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  serializeImagePulls: false
+EOF
+)" \
+    --config-patch-controlplanes "$(cat <<EOF
+apiVersion: v1alpha1
+kind: KubeAdmissionControlConfig
+name: PodSecurity
+\$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    \$patch: delete
+EOF
+)"
 }
 
 create() {
@@ -96,45 +168,11 @@ create() {
     echo "Registry '${REGISTRY_NAME}' started."
   fi
 
-  if kind get clusters 2>/dev/null | grep -qx "${CLUSTER_NAME}"; then
-    echo "kind cluster '${CLUSTER_NAME}' already exists."
-  else
-    echo "Creating kind cluster '${CLUSTER_NAME}' (Kubernetes ${KUBERNETES_VERSION})..."
-    cat <<EOF | kind create cluster \
-      --name "${CLUSTER_NAME}" \
-      --image "kindest/node:${KUBERNETES_VERSION}" \
-      --config=-
-kind: Cluster
-apiVersion: kind.x-k8s.io/v1alpha4
-nodes:
-  - role: control-plane
-    extraPortMappings:
-      - containerPort: ${WEB_NODE_PORT}
-        hostPort: 80
-        protocol: TCP
-      - containerPort: ${WEBSECURE_NODE_PORT}
-        hostPort: 443
-        protocol: TCP
-networking:
-  podSubnet: "${POD_SUBNET}"
-  serviceSubnet: "${SERVICE_SUBNET}"
-kubeadmConfigPatches:
-  - |
-    kind: KubeletConfiguration
-    serializeImagePulls: false
-containerdConfigPatches:
-  - |-
-    [plugins."io.containerd.grpc.v1.cri".registry.mirrors."${REGISTRY_NAME}:${REGISTRY_PORT}"]
-      endpoint = ["http://${REGISTRY_NAME}:${REGISTRY_PORT}"]
-EOF
-  fi
+  create_cluster
 
   ensure_kube_context
 
-  echo "Connecting registry to kind network..."
-  if [ "$(docker inspect -f='{{json .NetworkSettings.Networks.kind}}' "${REGISTRY_NAME}")" = 'null' ]; then
-    docker network connect "kind" "${REGISTRY_NAME}"
-  fi
+  connect_to_cluster_network "${REGISTRY_NAME}"
 
   create_buildx_builder
 
@@ -147,7 +185,7 @@ metadata:
 data:
   localRegistryHosting.v1: |
     host: "${REGISTRY_NAME}:${REGISTRY_PORT}"
-    help: "https://kind.sigs.k8s.io/docs/user/local-registry/"
+    help: "https://github.com/kubernetes/enhancements/tree/master/keps/sig-cluster-lifecycle/generic/1755-communicating-a-local-registry"
 EOF
 
   setup_local_tls_certificate
@@ -249,14 +287,22 @@ watch_ingresses() {
 }
 
 delete() {
-  echo "Deleting kind cluster '${CLUSTER_NAME}'..."
-  kind delete cluster --name "${CLUSTER_NAME}" || true
+  cd "${REPO_ROOT}"
 
   echo "Removing registry container '${REGISTRY_NAME}'..."
   docker rm --force "${REGISTRY_NAME}" 2>/dev/null || true
 
   echo "Removing buildx builder '${BUILDER_NAME}'..."
   docker buildx rm "${BUILDER_NAME}" 2>/dev/null || true
+
+  echo "Deleting Talos cluster '${CLUSTER_NAME}'..."
+  talosctl cluster destroy --name "${CLUSTER_NAME}" || true
+
+  echo "Removing '${CLUSTER_NAME}' from the kubeconfig..."
+  kubectl config delete-context "${KUBE_CONTEXT}" &> /dev/null || true
+  kubectl config delete-cluster "${CLUSTER_NAME}" &> /dev/null || true
+  kubectl config delete-user "${KUBE_CONTEXT}" &> /dev/null || true
+  rm -f "${TALOS_CONFIG}"
 
   echo "✅ Cluster, registry, and builder deleted."
 }

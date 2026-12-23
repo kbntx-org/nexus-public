@@ -2,9 +2,8 @@ load('./lib.tilt', 'root_path')
 
 MCP_RESOURCES = ['playwright-mcp', 'grafana-mcp-local', 'grafana-mcp-prod']
 
-# ── Playwright MCP (headless Chromium driven by AI agents to check frontend changes) ──
 # Host networking, because Chromium always resolves *.localhost to its own loopback: on the VM's,
-# kind publishes Traefik on 80/443. The image has no certutil to trust the mkcert CA, hence
+# Talos publishes Traefik on 80/443. The image has no certutil to trust the mkcert CA, hence
 # --ignore-https-errors. Snapshots and console logs are written to files the tool responses point
 # to, so the output directory is mounted at the same path for those paths to resolve in the VM.
 # renovate: datasource=docker depName=mcr.microsoft.com/playwright/mcp
@@ -23,7 +22,6 @@ local_resource(
   labels=['3-MCP'],
 )
 
-# ── Grafana MCP (one shared server per Grafana profile of env.yaml, see tools/grafana-mcp.sh) ──
 GRAFANA_MCP_PORTS = {'local': '8932', 'prod': '8933'}
 for profile, port in GRAFANA_MCP_PORTS.items():
   local_resource(

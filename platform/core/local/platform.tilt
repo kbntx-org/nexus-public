@@ -1,16 +1,26 @@
 load('ext://helm_resource', 'helm_resource', 'helm_repo')
-load('./lib.tilt', 'helm_chart_deps', 'bootstrap_kubernetes', 'root_path', 'REGISTRY_REF')
+load('./lib.tilt', 'helm_chart_deps', 'bootstrap_kubernetes', 'root_path', 'REGISTRY_REF', 'KUBE_CONTEXT')
 
-DOCKER_CONTEXT = "kind-kind"
 update_settings(max_parallel_updates=6)
 
 default_registry(REGISTRY_REF)
 
-CORE_RESOURCES = ['vault', 'external-secrets', 'traefik', 'metrics-server-repo', 'metrics-server', 'cloudnative-pg', 'rustfs', 'watch-ingresses', 'headlamp']
+CORE_RESOURCES = ['cilium', 'vault', 'external-secrets', 'traefik', 'metrics-server-repo', 'metrics-server', 'cloudnative-pg', 'rustfs', 'watch-ingresses', 'headlamp']
 OPTIONAL_RESOURCES = ['monitoring']
-PERSISTED_ON_DOWN = ['cloudnative-pg']
+PERSISTED_ON_DOWN = ['cloudnative-pg', 'cilium']
 
-bootstrap_kubernetes(DOCKER_CONTEXT)
+bootstrap_kubernetes(KUBE_CONTEXT)
+
+helm_chart_deps(root_path('platform/core/cilium'))
+helm_resource(
+  'cilium',
+  root_path('platform/core/cilium'),
+  namespace='kube-system',
+  flags=['--values', root_path('platform/core/cilium/values.local.yaml')],
+  deps=[root_path('platform/core/cilium')],
+  labels=['2-Infra'],
+  links=[link('http://hubble.localhost', 'hubble.localhost')],
+)
 
 helm_chart_deps(root_path('platform/core/external-secrets/deploy'))
 helm_resource(
@@ -56,7 +66,6 @@ helm_resource(
   links=[link('http://vault.localhost', 'vault.localhost')],
 )
 
-# ── RustFS (S3-compatible object storage for product services' local dev) ──────
 helm_resource(
   'rustfs',
   root_path('platform/core/rustfs'),
@@ -69,7 +78,6 @@ helm_resource(
   ],
 )
 
-# ── Traefik (auto-started as a dependency of all product services) ─────────────
 helm_chart_deps(root_path('platform/core/traefik'))
 helm_resource(
   'traefik',
@@ -83,7 +91,6 @@ helm_resource(
   labels=['2-Infra'],
 )
 
-# ── Ingress TLS watcher (reissues the local mkcert cert whenever a new IngressRoute host appears) ──
 local_resource(
   'watch-ingresses',
   serve_cmd=[root_path('platform/core/local/local.sh'), 'watch-ingresses'],
@@ -92,7 +99,6 @@ local_resource(
   labels=['2-Infra'],
 )
 
-# ── Headlamp (Kubernetes dashboard) ───────────────────────────────────────────
 helm_chart_deps(root_path('platform/core/headlamp'))
 helm_resource(
   'headlamp',
@@ -108,7 +114,6 @@ helm_resource(
   links=[link('http://headlamp.localhost', 'headlamp.localhost')],
 )
 
-# ── CloudNative-PG (Postgres operator, required by monitoring) ────────────────
 helm_chart_deps(root_path('platform/core/cloudnative-pg'))
 helm_resource(
   'cloudnative-pg',
@@ -122,7 +127,6 @@ helm_resource(
   labels=['2-Infra'],
 )
 
-# ── Monitoring (VictoriaMetrics + Grafana + Loki + node/kube-state metrics) ───
 helm_chart_deps(root_path('platform/core/monitoring'))
 helm_resource(
   'monitoring',

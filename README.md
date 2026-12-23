@@ -32,7 +32,7 @@ directly on a machine with Docker also works. Every tool is pinned in [mise.toml
 VM:
 
 ```sh
-platform/core/local/local.sh create   # install the tools, create the local kind cluster
+platform/core/local/local.sh create   # install the tools, create the local Talos cluster
 tilt up -- docs                       # start an app on top of core infra → https://docs.localhost
 ```
 

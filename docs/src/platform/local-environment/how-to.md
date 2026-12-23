@@ -2,7 +2,7 @@
 title: Local environment
 ---
 
-Run the platform and any app on your machine in a kind cluster, inside a Colima VM. Steps marked
+Run the platform and any app on your machine in a Talos cluster, inside a Colima VM. Steps marked
 **host** run on your machine; everything else runs in the VM, from a VS Code terminal connected to
 it.
 
@@ -17,13 +17,16 @@ it.
    mkdir -p ~/.colima/default
    cp platform/core/local/colima.yaml ~/.colima/default/colima.yaml
    colima start
+   colima restart
    ```
+
+   The first start installs a newer kernel, which Talos needs and which the restart boots.
 
    It targets Apple silicon; lower CPU, memory and disk on a smaller machine. In VS Code, connect to
    the `colima` SSH host and clone the repository inside the VM.
 
 2. **Bootstrap (VM).** `platform/core/local/local.sh create` installs mise and every pinned tool,
-   then creates the kind cluster, a local registry, a Buildx builder and the `*.localhost`
+   then creates the Talos cluster, a local registry, a Buildx builder and the `*.localhost`
    certificate. It is idempotent: re-run it after a version bump.
 
 3. **Trust the certificate authority (host)**, with mkcert installed on the host. Firefox also needs
@@ -36,7 +39,7 @@ it.
    ```
 
    mkcert warns that the key is missing, which is expected. Do it once per VM: a new VM generates a
-   new CA, `local.sh recreate` keeps it.
+   new CA, `mise run cluster recreate` keeps it.
 
 ## Start an app
 
@@ -58,8 +61,8 @@ Tiltfile, included from `apps.tilt`.
 ## Start over
 
 `tilt down` removes everything except [CloudNativePG](design.md#decisions-and-gotchas).
-`platform/core/local/local.sh recreate` rebuilds the cluster, registry and builder;
-`local.sh delete` removes them.
+`mise run cluster recreate` rebuilds the cluster, registry and builder; `mise run cluster delete`
+removes them.
 
 ## Let an agent test in a browser
 
@@ -78,12 +81,6 @@ For production, with WARP on:
    Users and access → Service accounts**) and add a token. Viewer keeps the agent read-only.
 2. Copy `env.example.yaml` to `env.yaml` and set `grafana.prod.url` and
    `grafana.prod.serviceAccountToken`.
-
-## Run an isolated environment
-
-An autonomous task on its own worktree gets its own Docker daemon, kind cluster and Tilt in a
-`docker run --runtime=sysbox-runc` container: inside it, `local.sh create` then `tilt up`. Never use
-`--privileged` or mount the Docker socket: both give the container control of the VM.
 
 How it works: [Local environment design](design.md).
 
