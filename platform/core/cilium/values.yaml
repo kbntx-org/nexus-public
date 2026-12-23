@@ -7,6 +7,13 @@ certificate:
 ingress:
   enabled: true
 
+incusApi:
+  enabled: true
+  address: 10.0.0.1
+  port: 8443
+  allowedNamespaces:
+    - atlantis
+
 cilium:
   kubeProxyReplacement: true
   bandwidthManager:

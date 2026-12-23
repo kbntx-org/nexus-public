@@ -1,0 +1,22 @@
+{{- if .Values.incusApi.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: deny-incus-api
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values: {{ toJson .Values.incusApi.allowedNamespaces }}
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  egressDeny:
+    - toCIDR:
+        - {{ .Values.incusApi.address }}/32
+      toPorts:
+        - ports:
+            - port: {{ .Values.incusApi.port | quote }}
+              protocol: TCP
+{{- end }}

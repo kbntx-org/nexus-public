@@ -27,7 +27,7 @@ steps around it.
     ```sh
     helm dependency build platform/core/cilium
     helm install cilium platform/core/cilium -n kube-system \
-      --set ingress.enabled=false --set certificate.enabled=false \
+      --set ingress.enabled=false --set certificate.enabled=false --set incusApi.enabled=false \
       --set cilium.hubble.metrics.serviceMonitor.enabled=false
 
     helm dependency build platform/core/argocd

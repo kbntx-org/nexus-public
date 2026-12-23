@@ -3,6 +3,9 @@ hubbleHost: hubble.localhost
 certificate:
   enabled: false
 
+incusApi:
+  enabled: false
+
 cilium:
   k8sServiceHost: localhost
   k8sServicePort: 7445

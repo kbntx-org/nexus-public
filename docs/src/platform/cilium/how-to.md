@@ -23,6 +23,11 @@ or the `hubble_drop_total` and `hubble_policy_verdicts_total` metrics in Grafana
 IP (API server, kubelet) needs a port-only rule, see
 [Cilium design](design.md#decisions-and-gotchas).
 
+## Let a workload reach Incus (platform)
+
+Add its namespace to `incusApi.allowedNamespaces` in `platform/core/cilium/values.yaml`, then allow
+the Incus API in the workload's own network policy, which still applies.
+
 How it works: [Cilium design](design.md).
 
 ## References
