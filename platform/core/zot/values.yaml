@@ -1,5 +1,5 @@
 ingressHost: registry.kbntx.com
-internalIngressTarget: 10.43.216.131
+internalIngressTarget: internal.kbntx.com
 
 certificate:
   enabled: true

@@ -16,9 +16,10 @@ Traefik has two kinds of entry point in production:
 
 - **Public, `websecure`**: the tunnel forwards every platform hostname there. The tunnel's own
   wildcard DNS record covers public hosts, so they need no record of their own.
-- **Internal, the default**: behind a second Service with a fixed cluster IP, reachable only over
-  WARP. An internal route sets the `external-dns.kubernetes.io/target` annotation to that IP and the
-  `external-dns/enabled=true` label, so its hostname resolves to it.
+- **Internal, the default**: behind a second Service, reachable only over WARP. external-dns
+  publishes its cluster IP as `internal.kbntx.com`. An internal route sets the
+  `external-dns.kubernetes.io/target` annotation to that name and the `external-dns/enabled=true`
+  label, so its hostname becomes a `CNAME` to it.
 
 A route that sets no `entryPoints` is internal. Locally, routes use the default `web` and
 `websecure` entry points, behind NodePorts the Talos node publishes on 80 and 443.

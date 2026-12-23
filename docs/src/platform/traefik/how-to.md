@@ -30,8 +30,8 @@ spec:
     secretName: my-app-tls
 ```
 
-`internalIngressTarget` is Traefik's internal Service IP (`internalServiceClusterIP` in
-`traefik/values.prod.yaml`): copy it into the app's values.
+Set `internalIngressTarget: internal.kbntx.com` in the app's values: that name resolves to Traefik's
+internal Service.
 
 **Public.** Set `entryPoints: [websecure]` and drop the external-dns label and annotation, as the
 docs site does in

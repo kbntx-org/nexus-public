@@ -20,7 +20,7 @@ externalSecrets:
 ingress:
   grafanaHost: grafana.kbntx.com
   prometheusHost: prometheus.kbntx.com
-  internalIngressTarget: 10.43.216.131
+  internalIngressTarget: internal.kbntx.com
 
 grafana:
   admin:

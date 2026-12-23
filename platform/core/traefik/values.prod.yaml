@@ -1,6 +1,6 @@
 internalWebPort: 8010
 internalSecurePort: 8011
-internalServiceClusterIP: 10.43.216.131
+internalServiceHost: internal.kbntx.com
 
 traefik:
   ports:

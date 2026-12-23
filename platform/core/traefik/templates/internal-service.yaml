@@ -1,10 +1,13 @@
-{{- if .Values.internalServiceClusterIP }}
+{{- if .Values.internalServiceHost }}
 apiVersion: v1
 kind: Service
 metadata:
   name: traefik-ingress-internal
+  labels:
+    external-dns/enabled: 'true'
+  annotations:
+    external-dns.kubernetes.io/internal-hostname: {{ .Values.internalServiceHost }}
 spec:
-  clusterIP: {{ .Values.internalServiceClusterIP }}
   selector:
     app.kubernetes.io/name: traefik
   ports:

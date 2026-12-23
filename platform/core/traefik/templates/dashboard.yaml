@@ -16,7 +16,7 @@ metadata:
   labels:
     external-dns/enabled: 'true'
   annotations:
-    external-dns.kubernetes.io/target: {{ .Values.internalServiceClusterIP }}
+    external-dns.kubernetes.io/target: {{ .Values.internalServiceHost }}
 spec:
   routes:
     - match: Host(`{{ .Values.dashboardHost }}`)

@@ -1,7 +1,7 @@
 image:
   repository: registry.kbntx.com/kiln
   tag: latest
-internalIngressTarget: 10.43.216.131
+internalIngressTarget: internal.kbntx.com
 containerPort: 8080
 replicas: 2
 healthProbes: true

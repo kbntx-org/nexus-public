@@ -2,7 +2,7 @@ image:
   repository: hashicorp/vault
   tag: 1.21.2
 ingressHost: vault.kbntx.com
-internalIngressTarget: 10.43.216.131
+internalIngressTarget: internal.kbntx.com
 args: ['server']
 
 dev: false
