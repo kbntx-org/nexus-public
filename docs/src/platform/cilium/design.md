@@ -9,7 +9,7 @@ plus a separate proxy layer and policy controller.
 ## How it's set up
 
 Cilium is installed first on a fresh cluster, since nothing schedules without a CNI, and then
-managed by ArgoCD. k3s runs with `disable-kube-proxy` and `disable-network-policy`.
+managed by ArgoCD. Talos runs without Flannel and kube-proxy.
 <a href="https://docs.cilium.io/en/stable/observability/hubble/" target="_blank" rel="noopener">Hubble</a>
 shows the traffic and what policies drop.
 
@@ -18,10 +18,10 @@ Every chart with a workload outside `kube-system` ships `templates/network-polic
 sends only what its policy allows:
 
 - **Ingress** from `traefik-ingress` on the container port for routed apps, from `cloudflared` for
-  what WARP devices reach directly (databases, SSH), and from the same namespace for multi-pod apps.
+  what WARP devices reach directly (databases), and from the same namespace for multi-pod apps.
 - **Egress** to `kube-dns`, then only the peers and internet ports the workload needs. "The
-  internet" is every address minus the private and link-local ranges, so no pod reaches the VPC, the
-  bastion or the Hetzner metadata endpoint through it.
+  internet" is every address minus the private and link-local ranges, so no pod reaches the nodes'
+  network, the bastion or the NUC through it.
 
 ## Decisions and gotchas
 
@@ -30,6 +30,9 @@ sends only what its policy allows:
 - **Host-network peers are matched by port alone.** The API server, the kubelet or a node pulling
   through Traefik have node IPs, which an `ipBlock` matches only on Cilium with
   `policyCIDRMatchMode: nodes`. A rule with `ports` and no peer works on every CNI.
+- **The agent runs with an explicit capability list**, without `SYS_MODULE`, and doesn't mount
+  cgroups: Talos only loads signed kernel modules and already mounts cgroup v2 on its read-only
+  root.
 - **There is no deny rule.** A second policy on the same pod widens what it reaches: keep one policy
   per pod.
 

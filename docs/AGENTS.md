@@ -129,6 +129,11 @@ These details age badly. Link to the file instead.
 
 - **Links between doc pages stay plain Markdown** (`[Vault](../vault/how-to.md)`).
 
+### Numbered Steps
+
+Write `1.  ` (two spaces) and indent everything under a step by 4 spaces. Python-Markdown needs 4:
+with 3, a code block or second paragraph ends the list, and the next steps restart at 1.
+
 ### References Section
 
 **Every page ends with a `## References` section**: repo links (files, folders, charts, workflows) a

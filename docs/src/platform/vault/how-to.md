@@ -83,7 +83,8 @@ until it reports unsealed. Keys and root token are kept out of band.
 
 ## Restore Vault (platform)
 
-Restore its database first ([Restore a backup](../postgres/restore-a-backup.md)), then:
+Restore it before any other database, whose backup credentials come from Vault. Restore its database
+first ([Restore a backup](../postgres/restore-a-backup.md)), then:
 
 - unseal it;
 - update `vault-secret` if its `databaseUri` changed (a side-by-side cut-over changes the host, a

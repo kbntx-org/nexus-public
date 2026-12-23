@@ -6,8 +6,8 @@ Renovate opens dependency update PRs every day; most minor and patch updates mer
 
 ## Review an update that waits
 
-Majors, `0.x` minors and k3s patches need a review: read the release notes, check CI and merge.
-Renovate rebases its PRs only on conflict.
+Majors and `0.x` minors need a review: read the release notes, check CI and merge. Renovate rebases
+its PRs only on conflict.
 
 ## Make a new pinned version updatable
 

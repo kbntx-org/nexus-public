@@ -22,10 +22,6 @@ admission policy and one `ApplicationSet` that generates an `Application` per en
 `argo.yaml` in the repository. Bootstrapping the platform is one sync of the root. `prod` keeps the
 bare app name and namespace; any other environment adds `-<env>` to both.
 
-The cluster's **provider** (`hetzner`, `talos`) is the `provider` label on ArgoCD's cluster Secret
-for itself. An `argo.yaml` can skip a provider or add value files for it under `providers`; a
-cluster without the label gets every app with its usual values.
-
 | Project    | Holds                       | Permissions                                                                                 |
 | ---------- | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `platform` | Every chart outside `apps/` | Any namespace and resource, cluster-scoped included                                         |
@@ -40,9 +36,11 @@ where CI writes the tag. ArgoCD polls both repositories, so a change lands withi
 
 - **One `argo.yaml` per chart instead of a central list**, so a chart's deployment lives next to it
   and new environments derive from it.
-- **The provider label comes from whatever creates the cluster**, not from this repository: every
-  cluster reads the same `main`, so only the cluster itself knows what it runs on. On Talos the
-  machine config's inline manifests create the Secret; ArgoCD never manages it.
+- **Bootstrapping is by hand**: Cilium, ArgoCD, its GitHub App repository credentials and the root
+  `Application` (see [Rebuild the cluster](../kubernetes/rebuild-the-cluster.md)).
+- **Retries never stop, but a sync does after 15 minutes**: on a new cluster apps wait for other
+  apps' CRDs and for Vault to be unsealed. Each retry uses the latest commit; a timed-out sync waits
+  for the next commit or a manual sync.
 - **A `ValidatingAdmissionPolicy` ties `product` to `apps/`**, and forbids moving an existing
   `Application` into `product`, because an `AppProject` restricts repositories, not paths: a wrong
   project would silently give a product chart platform permissions. CEL runs in the API server, so

@@ -19,8 +19,9 @@ pnpm lockfile fix-up) run with our pinned versions, not a Renovate image's.
   be pulled. mise and pnpm apply the same age to manual installs.
 - **Minor and patch updates auto-merge** once checks pass; majors and `0.x` minors wait for a
   review.
-- **k3s minors are disabled and patches need a review** (see
-  [Upgrade k3s](../kubernetes/how-to.md#upgrade-k3s)).
+- **Talos and Kubernetes versions aren't tracked**: they are bumped by hand in the cluster stack
+  (see [Upgrade](../kubernetes/how-to.md#upgrade-talos-or-kubernetes)), since each bump reboots the
+  nodes.
 - **Related versions are grouped** into one PR, such as an umbrella chart's sub-charts, or the
   OpenTofu version in `mise.toml` and the stacks' `required_version`.
 

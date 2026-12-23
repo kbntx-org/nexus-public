@@ -23,18 +23,8 @@ A product app under `apps/` needs a namespace the `product` project's `destinati
 `namespace` in `argo.yaml` if the app name doesn't match), and a kind outside its whitelist needs
 its API group added, both in
 <a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/app-of-apps/values.yaml" target="_blank" rel="noopener"><code>app-of-apps/values.yaml</code></a>.
-The other keys (`namespace`, `valueFiles`, `providers`, `autoSync`, `serverSideApply`,
+The other keys (`namespace`, an environment's `valueFiles`, `autoSync`, `serverSideApply`,
 `deleteResources`) are described in the schema.
-
-## Change an app on one provider
-
-Under `providers`, skip the app on a provider or add value files after the environment's:
-
-```yaml
-providers:
-  talos:
-    valueFiles: [values.talos.yaml] # or enabled: false
-```
 
 ## Remove or rename an app
 

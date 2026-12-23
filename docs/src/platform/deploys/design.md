@@ -35,7 +35,8 @@ A `nexus-ci` GitHub App mints a short-lived token for that push, the only write 
   hand-made rollback.
 - **PRs build without pushing** and write their tag to a `pr-<number>` branch, deleted when the PR
   closes. It is scaffolding for PR previews, not consumed yet.
-- **The bastion is not deployed this way**: it is a VM managed by OpenTofu, not a cluster workload.
+- **The bastion is not deployed this way**: it is a container on Incus managed by OpenTofu, not a
+  cluster workload.
 
 ## References
 

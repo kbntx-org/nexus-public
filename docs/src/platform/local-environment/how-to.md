@@ -8,38 +8,38 @@ it.
 
 ## Set up
 
-1. **Create the VM (host).** Install Colima, Lima, the Docker CLI and VS Code Remote - SSH. Colima
-   reads its configuration from its profile directory, so copy
-   <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/local/colima.yaml" target="_blank" rel="noopener"><code>colima.yaml</code></a>
-   there (again, followed by `colima restart`, whenever it changes):
+1.  **Create the VM (host).** Install Colima, Lima, the Docker CLI and VS Code Remote - SSH. Colima
+    reads its configuration from its profile directory, so copy
+    <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/local/colima.yaml" target="_blank" rel="noopener"><code>colima.yaml</code></a>
+    there (again, followed by `colima restart`, whenever it changes):
 
-   ```bash
-   mkdir -p ~/.colima/default
-   cp platform/core/local/colima.yaml ~/.colima/default/colima.yaml
-   colima start
-   colima restart
-   ```
+    ```bash
+    mkdir -p ~/.colima/default
+    cp platform/core/local/colima.yaml ~/.colima/default/colima.yaml
+    colima start
+    colima restart
+    ```
 
-   The first start installs a newer kernel, which Talos needs and which the restart boots.
+    The first start installs a newer kernel, which Talos needs and which the restart boots.
 
-   It targets Apple silicon; lower CPU, memory and disk on a smaller machine. In VS Code, connect to
-   the `colima` SSH host and clone the repository inside the VM.
+    It targets Apple silicon; lower CPU, memory and disk on a smaller machine. In VS Code, connect
+    to the `colima` SSH host and clone the repository inside the VM.
 
-2. **Bootstrap (VM).** `platform/core/local/local.sh create` installs mise and every pinned tool,
-   then creates the Talos cluster, a local registry, a Buildx builder and the `*.localhost`
-   certificate. It is idempotent: re-run it after a version bump.
+2.  **Bootstrap (VM).** `platform/core/local/local.sh create` installs mise and every pinned tool,
+    then creates the Talos cluster, a local registry, a Buildx builder and the `*.localhost`
+    certificate. It is idempotent: re-run it after a version bump.
 
-3. **Trust the certificate authority (host)**, with mkcert installed on the host. Firefox also needs
-   `nss`.
+3.  **Trust the certificate authority (host)**, with mkcert installed on the host. Firefox also
+    needs `nss`.
 
-   ```bash
-   mkdir -p /tmp/nexus-mkcert
-   colima ssh -- sh -c 'cat "$HOME/.local/share/mkcert/rootCA.pem"' > /tmp/nexus-mkcert/rootCA.pem
-   CAROOT=/tmp/nexus-mkcert mkcert -install
-   ```
+    ```bash
+    mkdir -p /tmp/nexus-mkcert
+    colima ssh -- sh -c 'cat "$HOME/.local/share/mkcert/rootCA.pem"' > /tmp/nexus-mkcert/rootCA.pem
+    CAROOT=/tmp/nexus-mkcert mkcert -install
+    ```
 
-   mkcert warns that the key is missing, which is expected. Do it once per VM: a new VM generates a
-   new CA, `mise run cluster recreate` keeps it.
+    mkcert warns that the key is missing, which is expected. Do it once per VM: a new VM generates a
+    new CA, `mise run cluster recreate` keeps it.
 
 ## Start an app
 
@@ -77,10 +77,10 @@ the gitignored `env.yaml` at the repository root, falling back to
 <a href="https://github.com/kbntx-org/nexus/blob/main/env.example.yaml" target="_blank" rel="noopener"><code>env.example.yaml</code></a>.
 For production, with WARP on:
 
-1. In the production Grafana, create a service account with the **Viewer** role (**Administration →
-   Users and access → Service accounts**) and add a token. Viewer keeps the agent read-only.
-2. Copy `env.example.yaml` to `env.yaml` and set `grafana.prod.url` and
-   `grafana.prod.serviceAccountToken`.
+1.  In the production Grafana, create a service account with the **Viewer** role (**Administration →
+    Users and access → Service accounts**) and add a token. Viewer keeps the agent read-only.
+2.  Copy `env.example.yaml` to `env.yaml` and set `grafana.prod.url` and
+    `grafana.prod.serviceAccountToken`.
 
 How it works: [Local environment design](design.md).
 

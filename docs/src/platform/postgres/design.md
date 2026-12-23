@@ -23,7 +23,8 @@ the values switches it per environment; it is off locally.
 - **Databases stop fast when their node shuts down**: clients get 5 seconds to disconnect
   (`smartShutdownTimeout`), and `enablePDB: false` lets the node evict the only instance, which the
   default PodDisruptionBudget would block.
-- **Data is not encrypted at rest**: Hetzner volumes have no encryption option.
+- **Data is not encrypted at rest**: `local-path` volumes are plain directories on the worker's
+  disk.
 - **Backups use CNPG's in-tree `barmanObjectStore`**, which upstream deprecated for the Barman Cloud
   plugin; the templates haven't moved yet.
 

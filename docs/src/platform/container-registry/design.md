@@ -14,9 +14,9 @@ configuration is one `config.json` in `values.yaml`, see zot's
 reference</a>.
 
 - **Pushes:** the build job connects to WARP with a service token, logs in as `ci` and pushes.
-- **Pulls:** the k3s role gives every node the read-only `node` credentials and mirrors `docker.io`
-  and `ghcr.io` to zot's `/dockerhub` and `/ghcr` paths. The first pull of an upstream image caches
-  it; later pulls are served from the cache, re-checked upstream at most hourly.
+- **Pulls:** the Talos machine config gives every node the read-only `node` credentials. The nodes
+  have no mirror configured, so upstream images come straight from their registry; zot's
+  `/dockerhub` and `/ghcr` paths cache an upstream image on its first pull through them.
 
 ## Decisions and gotchas
 
@@ -29,14 +29,13 @@ reference</a>.
 - **Retention:** the latest three tags of each built image, and cached upstream tags pulled within
   48 hours. A new built image must be added to the first policy by name, or zot keeps all its tags.
   With no pull statistics (after a restart) zot deletes nothing.
-- **containerd falls back to the upstream registry when zot is down**, so the components zot depends
-  on can still start. The cache pulls anonymously, so both paths are rate limited.
+- **The cache pulls anonymously**, so it is rate limited like any anonymous pull.
 
 ## References
 
 - <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/zot/values.yaml" target="_blank" rel="noopener"><code>platform/core/zot/values.yaml</code></a>
   — `config.json`: storage, auth, retention, sync
-- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/kubernetes/configuration/roles/k3s/templates" target="_blank" rel="noopener"><code>roles/k3s/templates/</code></a>
-  — `registries.yaml` mirrors on the nodes
+- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/kubernetes/provision/cluster.tofu" target="_blank" rel="noopener"><code>provision/cluster.tofu</code></a>
+  — the nodes' registry credentials
 - <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/warp/ci-access.tf" target="_blank" rel="noopener"><code>platform/core/warp/ci-access.tf</code></a>
   — CI's WARP service token

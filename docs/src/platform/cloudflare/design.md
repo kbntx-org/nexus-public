@@ -3,9 +3,9 @@ title: Cloudflare design
 ---
 
 <a href="https://www.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a> is how anything
-reaches the cluster, which has **no open inbound ports**: the firewall closes them all, and nodes
-reach the internet through the bastion's NAT. Public requests and private access both ride outbound
-tunnels the platform opens itself.
+reaches the cluster, which has **no open inbound ports**: the VMs sit behind the NAT of a bridge
+network on the NUC. Public requests and private access both ride outbound tunnels the platform opens
+itself.
 
 ## How it's set up
 
@@ -20,8 +20,8 @@ tunnels the platform opens itself.
 3. **Private access** goes through
    <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-devices/warp/" target="_blank" rel="noopener">WARP</a>
    and two tunnels: the cluster's tunnel routes the pod and service ranges, so a WARP device reaches
-   internal apps and databases directly; the bastion's tunnel routes the whole VPC, for SSH to the
-   nodes.
+   internal apps and databases directly; the bastion's tunnel routes the nodes' network, for
+   `kubectl` and `talosctl`.
 
 The repository's own `cloudflare-controller` reconciles three CRDs through the Cloudflare API, so
 each chart declares its Cloudflare objects next to its workload instead of in OpenTofu:
@@ -38,20 +38,14 @@ each chart declares its Cloudflare objects next to its workload instead of in Op
 
 - **external-dns is the zone's only writer**, which is why the controller hands it a `DNSEndpoint`
   instead of calling the DNS API itself.
-- **The bastion's `cloudflared` can't live in the cluster**: the bastion is the VPC's NAT gateway
-  and must be reachable when nothing else is. OpenTofu creates its tunnel and passes the token to
-  cloud-init, so the token never leaves OpenTofu.
-- **Changing the bastion's config replaces the server**, since cloud-init only runs at creation. The
-  floating IP keeps the gateway address, but every node loses egress until the new server is up.
+- **The bastion's `cloudflared` can't live in the cluster**: it is how you reach the nodes while the
+  cluster is broken or not built yet. It runs as a container on Incus, next to the VMs; OpenTofu
+  creates its tunnel and passes the token in the container's environment, so the token never leaves
+  OpenTofu.
 - **WARP reaches Services directly, past Traefik.** A login on an `IngressRoute` doesn't protect the
   `Service` behind it: give such a UI a network policy that only lets its login proxy in.
-- **SSH has no jump host or authorized keys.** Each server is an Access for Infrastructure target:
-  an allow-listed email on a WARP device gets a short-lived certificate from an account-wide CA that
-  every node's `sshd` trusts.
-
-<div class="nexus-diagram">
---8<-- "src/assets/diagrams/ssh-access.svg"
-</div>
+- **There is no SSH**: Talos has none. Nodes are managed through the Talos API with `talosctl`,
+  which authenticates with the talosconfig's client certificate.
 
 ## References
 
@@ -61,7 +55,5 @@ each chart declares its Cloudflare objects next to its workload instead of in Op
   — the cluster's tunnel
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/warp" target="_blank" rel="noopener"><code>platform/core/warp/</code></a>
   — WARP profile, split tunnel and local domain fallback
-- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/bastion" target="_blank" rel="noopener"><code>platform/core/bastion/</code></a>
-  — NAT gateway, VPC tunnel and SSH access targets
-- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/network" target="_blank" rel="noopener"><code>platform/core/network/</code></a>
-  — the private network
+- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/incus/bastion" target="_blank" rel="noopener"><code>platform/core/incus/bastion/</code></a>
+  — the bastion container and its tunnel

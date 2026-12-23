@@ -3,8 +3,9 @@ title: Overview
 ---
 
 Nexus is a personal internal developer platform: a place to run apps in production and try modern
-tooling. It is a <a href="https://k3s.io/" target="_blank" rel="noopener">k3s</a> cluster on
-<a href="https://www.hetzner.com/cloud" target="_blank" rel="noopener">Hetzner Cloud</a>,
+tooling. It is a <a href="https://www.talos.dev/" target="_blank" rel="noopener">Talos</a>
+Kubernetes cluster on one NUC running
+<a href="https://linuxcontainers.org/incus-os/" target="_blank" rel="noopener">IncusOS</a>,
 provisioned with <a href="https://opentofu.org/docs/" target="_blank" rel="noopener">OpenTofu</a>
 and kept in the state this repository declares by
 <a href="https://argo-cd.readthedocs.io/" target="_blank" rel="noopener">ArgoCD</a>.

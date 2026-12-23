@@ -18,12 +18,10 @@ Add a project to `atlantis.yaml`, with the stack's files and the modules it call
 `when_modified`. Put any new variable in Atlantis's Vault key as `TF_VAR_<variable>`. Pin
 `required_version` to the `opentofu` version in `mise.toml`.
 
-## Apply a plan that replaces a node (platform)
+## Apply a stack Atlantis doesn't plan (platform)
 
-Atlantis runs on the cluster, so a `kubernetes` plan that replaces its node, or the control plane,
-would kill the apply. Find its node with `kubectl get pod -n atlantis -o wide`. Then, from the PR
-branch on your machine, with the state credentials and `TF_VAR_*` values from Atlantis's Vault key,
-run `tofu apply`, comment `atlantis plan` to confirm there is no diff left, and merge.
+The Incus and Kubernetes stacks aren't in `atlantis.yaml`. Run `tofu apply` in the stack's folder
+from the PR branch, with the prerequisites from [Kubernetes](../kubernetes/how-to.md), then merge.
 
 How it works: [OpenTofu design](design.md).
 
