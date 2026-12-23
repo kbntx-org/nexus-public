@@ -26,9 +26,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
     - toEntities:
         - kube-apiserver
       toPorts:
@@ -55,8 +52,13 @@ spec:
               protocol: TCP
             - port: "8080"
               protocol: TCP
-    - toFQDNs:
-        - matchPattern: "**.r2.cloudflarestorage.com"
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"
@@ -91,9 +93,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
     - toEntities:
         - kube-apiserver
       toPorts:
@@ -108,9 +107,13 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-    - toFQDNs:
-        - matchName: github.com
-        - matchName: api.github.com
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"
@@ -152,17 +155,19 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
     - toEntities:
         - kube-apiserver
       toPorts:
         - ports:
             - port: "6443"
               protocol: TCP
-    - toFQDNs:
-        - matchPattern: "**.r2.cloudflarestorage.com"
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"

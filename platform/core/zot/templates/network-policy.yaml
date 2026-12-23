@@ -24,17 +24,13 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    - toFQDNs:
-        - matchPattern: "**.r2.cloudflarestorage.com"
-        - matchName: index.docker.io
-        - matchName: registry-1.docker.io
-        - matchName: auth.docker.io
-        - matchName: production.cloudflare.docker.com
-        - matchName: ghcr.io
-        - matchName: pkg-containers.githubusercontent.com
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"

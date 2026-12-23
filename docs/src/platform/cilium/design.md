@@ -20,9 +20,9 @@ Every chart with a workload outside `kube-system` ships a `CiliumNetworkPolicy` 
 - **Ingress** from `traefik-ingress` on the container port for routed apps, from `cloudflared` for
   what WARP devices reach directly (databases), from the same namespace for multi-pod apps, and from
   the API server for webhooks. A pod that accepts nothing has `ingress: [{}]`.
-- **Egress** to `kube-dns`, the API server, then only the peers and internet hosts the workload
-  needs, by DNS name. The workspace, which reaches any host, gets every address minus the private
-  and link-local ranges instead, so it can't reach the nodes' network, the bastion or the NUC.
+- **Egress** to `kube-dns`, the API server, then only the peers and internet ports the workload
+  needs. "The internet" is every address minus the private and link-local ranges, so no pod reaches
+  the nodes' network, the bastion or the NUC through it.
 
 On top of these, one `CiliumClusterwideNetworkPolicy` denies every pod egress to the Incus API,
 which controls the whole host, except in the namespaces listed in `incusApi.allowedNamespaces`
@@ -31,18 +31,17 @@ which controls the whole host, except in the namespaces listed in `incusApi.allo
 ## Decisions and gotchas
 
 - **`CiliumNetworkPolicy`, not the standard `NetworkPolicy`.** A standard policy can only match the
-  API server or the kubelet by port, since they listen on node IPs, and the internet as every public
-  address on a port. Standard policies were kept only while kind and Sysbox couldn't run Cilium. The
-  cost is a Cilium CRD in every chart, which the Cilium operator creates once it runs: a rebuild
-  waits for it before installing ArgoCD.
+  API server or the kubelet by port, since they listen on node IPs. Standard policies were kept only
+  while kind and Sysbox couldn't run Cilium. The cost is a Cilium CRD in every chart, which the
+  Cilium operator creates once it runs: a rebuild waits for it before installing ArgoCD.
 - **Host-network peers are entities.** `kube-apiserver` is the API server, `host` and `remote-node`
   the nodes (kubelet and Hubble metrics), `cluster` every pod and node (Traefik's internal
   entrypoint, which nodes pull images through). Webhooks also accept `host` and `remote-node`: in
   tunnel mode a call from the API server on another node can arrive with its node's identity.
-- **Internet egress is by DNS name.** `toFQDNs` opens only the addresses the pod's own lookups
-  returned for the listed names, so every policy's `kube-dns` rule carries a DNS rule for Cilium's
-  DNS proxy to see them. `*` matches one label, `**.` several. A new upstream, such as a Helm
-  repository ArgoCD fetches charts from, needs its host added to the policy.
+- **Internet egress is by port, not by DNS name.** `toFQDNs` would be tighter, but it opens only the
+  addresses Cilium has seen in the pod's own DNS lookups. Applied to a running pod it blocks
+  everything until the next lookup: it cut the cluster's tunnel, and with it all WARP access,
+  because `cloudflared` retries the addresses it already knows without a new lookup.
 - **The agent runs with an explicit capability list**, without `SYS_MODULE`, and doesn't mount
   cgroups: Talos only loads signed kernel modules and already mounts cgroup v2 on its read-only
   root.

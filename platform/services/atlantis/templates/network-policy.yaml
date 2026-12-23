@@ -24,9 +24,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: traefik-ingress
@@ -35,14 +32,13 @@ spec:
         - ports:
             - port: "8011"
               protocol: TCP
-    - toFQDNs:
-        - matchName: github.com
-        - matchName: api.github.com
-        - matchPattern: "*.githubusercontent.com"
-        - matchName: get.opentofu.org
-        - matchName: registry.opentofu.org
-        - matchName: api.cloudflare.com
-        - matchPattern: "**.r2.cloudflarestorage.com"
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"

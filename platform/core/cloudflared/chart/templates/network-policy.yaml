@@ -18,22 +18,19 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    - toFQDNs:
-        - matchPattern: "*.v2.argotunnel.com"
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "7844"
               protocol: UDP
             - port: "7844"
               protocol: TCP
-    - toFQDNs:
-        - matchName: api.cloudflare.com
-        - matchName: pqtunnels.cloudflareresearch.com
-      toPorts:
-        - ports:
             - port: "443"
               protocol: TCP
     - toEndpoints:

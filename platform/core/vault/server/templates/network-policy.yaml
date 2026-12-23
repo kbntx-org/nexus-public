@@ -26,9 +26,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
     - toEntities:
         - kube-apiserver
       toPorts:
@@ -86,9 +83,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
     - toEntities:
         - kube-apiserver
       toPorts:
@@ -99,8 +93,13 @@ spec:
         - matchLabels:
             cnpg.io/cluster: vault-postgres-cnpg
     {{- if .Values.backup.enabled }}
-    - toFQDNs:
-        - matchPattern: "**.r2.cloudflarestorage.com"
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
       toPorts:
         - ports:
             - port: "443"
