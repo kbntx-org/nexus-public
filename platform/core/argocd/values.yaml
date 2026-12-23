@@ -53,10 +53,6 @@ argo-cd:
           - sourceLabels: [__name__]
             regex: argocd_git_request_total|argocd_git_request_duration_seconds_(bucket|count|sum)|argocd_git_(fetch|lsremote)_fail_total|argocd_repo_pending_request_total
             action: keep
-    # Git operations time out on large monorepos since v3.5.3 (https://github.com/argoproj/argo-cd/issues/29856);
-    # keep the repo server on v3.5.2 until a fixed release ships.
-    image:
-      tag: v3.5.2
     resources:
       requests:
         cpu: 50m
@@ -119,6 +115,8 @@ argo-cd:
       server.dex.server.strict.tls: false
       dexserver.disable.tls: 'true'
       reposerver.repo.cache.expiration: '1h'
+      reposerver.enable.git.submodule: 'false'
+      applicationsetcontroller.enable.git.submodule: 'false'
       controller.sync.timeout.seconds: '900'
 
 networkPolicy:
