@@ -3,6 +3,7 @@ image:
   tag: v2.38.4
 
 ingressHost: ntfy.kbntx.com
+internalIngressTarget: 10.43.216.131
 
 certificate:
   enabled: true

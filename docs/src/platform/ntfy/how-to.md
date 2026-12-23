@@ -3,6 +3,7 @@ title: ntfy
 ---
 
 ntfy delivers notifications from the platform and from AI agents to your phone and to its web UI.
+Outside the cluster, both reading and sending need WARP.
 
 ## Receive notifications
 

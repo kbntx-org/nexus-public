@@ -30,8 +30,6 @@ spec:
               value: https://ntfy.sh
             - name: NTFY_BEHIND_PROXY
               value: "true"
-            - name: NTFY_PROXY_FORWARDED_HEADER
-              value: CF-Connecting-IP
             - name: NTFY_CACHE_FILE
               value: /var/lib/ntfy/cache.db
             - name: NTFY_CACHE_DURATION

@@ -15,9 +15,9 @@ can reach us in one place, with the messages stored on our side.
 
 ## Decisions and gotchas
 
-- **Public, without Cloudflare Access**: the mobile app can't go through its login, and WARP would
-  have to stay on for notifications to arrive. ntfy's own login protects it: every topic is denied
-  by default.
+- **Reachable over WARP only**: nothing is exposed to the internet, at the cost of a phone getting
+  its notifications only while WARP is on. Those it missed arrive once it reconnects, if they
+  haven't expired. ntfy's own login still applies: every topic is denied by default.
 - **One write-only user per publisher**: a leaked token can post to its topic but read nothing.
 - **Users and tokens come from Vault, permissions from the chart**: ntfy applies both when it
   starts, so users created by hand aren't needed. It refuses to start if a permission names a user
