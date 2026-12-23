@@ -23,6 +23,10 @@
     "fileFilters": ["**/pnpm-lock.yaml"],
     "executionMode": "branch"
   },
+  "registryAliases": {
+    "registry.kbntx.com/dockerhub": "docker.io",
+    "registry.kbntx.com/ghcr": "ghcr.io"
+  },
   "packageRules": [
     {
       "matchUpdateTypes": ["minor", "patch"],

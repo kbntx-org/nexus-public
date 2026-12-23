@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ntfy
+  labels:
+    app: ntfy
+spec:
+  serviceName: ntfy
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ntfy
+  template:
+    metadata:
+      labels:
+        app: ntfy
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: ntfy
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          args:
+            - serve
+          env:
+            - name: NTFY_BASE_URL
+              value: https://{{ .Values.ingressHost }}
+            - name: NTFY_LISTEN_HTTP
+              value: ":8080"
+            - name: NTFY_UPSTREAM_BASE_URL
+              value: https://ntfy.sh
+            - name: NTFY_BEHIND_PROXY
+              value: "true"
+            - name: NTFY_PROXY_FORWARDED_HEADER
+              value: CF-Connecting-IP
+            - name: NTFY_CACHE_FILE
+              value: /var/lib/ntfy/cache.db
+            - name: NTFY_CACHE_DURATION
+              value: 168h
+            - name: NTFY_AUTH_FILE
+              value: /var/lib/ntfy/user.db
+            - name: NTFY_AUTH_DEFAULT_ACCESS
+              value: deny-all
+            - name: NTFY_AUTH_ACCESS
+              value: grafana:alerts:write-only,agents:agents:write-only
+            - name: NTFY_ENABLE_LOGIN
+              value: "true"
+            - name: NTFY_REQUIRE_LOGIN
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: ntfy
+          volumeMounts:
+            - name: ntfy-data
+              mountPath: /var/lib/ntfy
+          ports:
+            - name: ntfy
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+          livenessProbe:
+            periodSeconds: 60
+            httpGet:
+              path: /v1/health
+              port: 8080
+          readinessProbe:
+            periodSeconds: 60
+            httpGet:
+              path: /v1/health
+              port: 8080
+  persistentVolumeClaimRetentionPolicy:
+    whenScaled: Retain
+    whenDeleted: Delete
+  volumeClaimTemplates:
+    - metadata:
+        name: ntfy-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: {{ .Values.storage.storageClass }}
+        resources:
+          requests:
+            storage: {{ .Values.storage.size }}

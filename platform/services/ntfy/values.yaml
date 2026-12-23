@@ -1,0 +1,15 @@
+image:
+  repository: registry.kbntx.com/dockerhub/binwiederhier/ntfy
+  tag: v2.38.4
+
+ingressHost: ntfy.kbntx.com
+
+certificate:
+  enabled: true
+
+storage:
+  storageClass: local-path
+  size: 1Gi
+
+networkPolicy:
+  enabled: true

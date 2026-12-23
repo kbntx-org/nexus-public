@@ -7,8 +7,9 @@ reachable over WARP only, with credentials.
 
 ## Use an upstream image
 
-Reference it as usual (`docker.io/...`, `ghcr.io/...`): the nodes pull it through the cache. To pull
-a cached image yourself, prefix its path with `dockerhub/` or `ghcr/` on the registry host.
+Reference it through the cache, by prefixing its path with `dockerhub/` or `ghcr/` on the registry
+host: `docker.io/owner/image` becomes `registry.example.com/dockerhub/owner/image`. A plain
+`docker.io/...` or `ghcr.io/...` reference skips the cache.
 
 ## Add a new built image
 

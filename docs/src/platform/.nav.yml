@@ -23,5 +23,6 @@ nav:
       - vault
   - Observability:
       - grafana
+      - ntfy
   - Infrastructure as code:
       - opentofu
