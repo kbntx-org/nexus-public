@@ -108,6 +108,8 @@ argocd-apps:
         metadata:
           labels:
             nexus/auto-sync: {{ $autoSync | toString | quote }}
+          annotations:
+            argocd.argoproj.io/manifest-generate-paths: '.{{ with dig "manifestsValues" "" . }};/{{ . }}{{ end }}'
           {{- if dig "deleteResources" true . }}
           finalizers:
             - resources-finalizer.argocd.argoproj.io

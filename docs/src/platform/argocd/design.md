@@ -66,6 +66,9 @@ where CI writes the tag. ArgoCD polls both repositories, so a change lands withi
   unless `deleteResources: false`. Removing an `argo.yaml`, an environment, or renaming `app` does
   exactly that: a stateful app loses its data. Deleting an `ApplicationSet` does it to all its apps,
   so the root never prunes one (`Prune=false`).
+- **A commit only re-renders the apps whose files it touches**: each `Application` lists its chart
+  folder, plus its `manifestsValues` file, in the `manifest-generate-paths` annotation. A chart that
+  reads a file outside its folder would miss changes to it.
 - **Login is GitHub SSO through Dex**, with a GitHub team mapped to `role:admin`; the local `admin`
   account is disabled.
 - **The reconcile and git duration histograms top out at 16s and 20s**: a slower call shows at the
