@@ -10,7 +10,7 @@ zot:
     type: Recreate
 
   podAnnotations:
-    kubernetes.io/egress-bandwidth: 50M
+    kubernetes.io/egress-bandwidth: 25M
 
   service:
     type: ClusterIP

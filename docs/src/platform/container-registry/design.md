@@ -25,7 +25,7 @@ reference</a>.
 - **Reachable over WARP only.** Through the public tunnel, Cloudflare would reject layers over 100
   MB, each sent as a single request.
 - **Uploads are throttled to protect the home line.** zot writes each layer to R2 as it receives it,
-  and the NUC's line uploads at about 110 Mbit/s, so zot's egress is capped at 50 Mbit/s with
+  and the NUC's line uploads at about 110 Mbit/s, so zot's egress is capped at 25 Mbit/s with
   Cilium's bandwidth manager. The cap also slows nodes pulling from zot. A large layer then takes
   minutes, past the 60 seconds zot and Traefik allow by default: zot's read and write timeouts and
   the read timeout on its IngressRoute are 15 minutes.

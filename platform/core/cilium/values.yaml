@@ -18,6 +18,7 @@ cilium:
   kubeProxyReplacement: true
   bandwidthManager:
     enabled: true
+  rollOutCiliumPods: true
   k8sServiceHost: nexus-control-plane.kbntx.com
   k8sServicePort: 6443
   # Talos refuses SYS_MODULE (its kernel only loads signed modules from extensions) and already mounts
