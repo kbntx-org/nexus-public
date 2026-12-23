@@ -46,6 +46,11 @@ grafana:
         name: monitoring-secret
         key: githubClientSecret
         optional: true
+    NTFY_TOKEN:
+      secretKeyRef:
+        name: monitoring-secret
+        key: ntfyToken
+        optional: true
   grafana.ini:
     server:
       domain: grafana.kbntx.com
@@ -86,7 +91,44 @@ grafana:
           uid: ceyzgf1ei5dz4e
           type: loki
           url: http://monitoring-loki-gateway
+  alerting:
+    contact-points.yaml:
+      apiVersion: 1
+      contactPoints:
+        - orgId: 1
+          name: ntfy-default
+          receivers:
+            - uid: ntfy-default
+              type: webhook
+              settings:
+                url: http://ntfy.ntfy.svc/alerts?template=grafana&priority=default
+                authorization_scheme: Bearer
+                authorization_credentials: $NTFY_TOKEN
+        - orgId: 1
+          name: ntfy-critical
+          receivers:
+            - uid: ntfy-critical
+              type: webhook
+              settings:
+                url: http://ntfy.ntfy.svc/alerts?template=grafana&priority=high
+                authorization_scheme: Bearer
+                authorization_credentials: $NTFY_TOKEN
+    policies.yaml:
+      apiVersion: 1
+      policies:
+        - orgId: 1
+          receiver: ntfy-default
+          group_by: [grafana_folder, alertname]
+          routes:
+            - receiver: ntfy-critical
+              object_matchers:
+                - [severity, '=', critical]
   sidecar:
+    alerts:
+      enabled: true
+      label: grafana-alert
+      labelValue: '1'
+      searchNamespace: ALL
     dashboards:
       enabled: true
       label: grafana-dashboard

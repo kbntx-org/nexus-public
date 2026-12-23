@@ -48,6 +48,16 @@ spec:
           protocol: TCP
         - port: 8080
           protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ntfy
+          podSelector:
+            matchLabels:
+              app: ntfy
+      ports:
+        - port: 8080
+          protocol: TCP
     # Loki and Mimir object storage and the Postgres backups on Cloudflare R2.
     - to:
         - ipBlock:

@@ -33,8 +33,11 @@ and any other source on one dashboard. There are no traces yet.
 - **One replica per component, no Kafka ingest or zone replication**: availability this cluster
   doesn't need. After a store-gateway restart, queries older than a few hours fail for a minute or
   two.
-- **Mimir's Alertmanager and ruler are off**: alerts belong in Grafana's own alerting. No alert
-  rules exist yet.
+- **Mimir's Alertmanager and ruler are off**: alerts belong in Grafana's own alerting, which can
+  query metrics and logs alike.
+- **The alert rule decides how loud it is**: alerts go to [ntfy](../ntfy/design.md), and a
+  `severity: critical` label sends them at high priority. Any other rule notifies normally, so a
+  forgotten label never loses an alert.
 - **The node collector sees its pod's network**, not the host's, so the node dashboard has no
   network panel.
 - **Provisioned dashboards can't be saved from the UI**: Git is the source.

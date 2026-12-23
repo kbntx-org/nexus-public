@@ -19,6 +19,57 @@ in Tilt (`tilt up -- monitoring`) and log in with the seeded `admin` / `admin`.
 
 To change one, edit it locally, export it and overwrite the file. Keep its `uid`: links point to it.
 
+## Add an alert
+
+Add the rule to the chart that owns what it watches, in a ConfigMap labelled `grafana-alert: "1"`:
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-app-alerts
+  labels:
+    grafana-alert: '1'
+data:
+  my-app-alerts.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: my-app
+        folder: My app
+        interval: 1m
+        rules:
+          - uid: my-app-down
+            title: My app is down
+            condition: A
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: No replica has been available for 5 minutes
+            data:
+              - refId: A
+                datasourceUid: mimir
+                relativeTimeRange: { from: 300, to: 0 }
+                model:
+                  refId: A
+                  instant: true
+                  expr: kube_deployment_status_replicas_available{deployment="my-app"} == bool 0
+```
+
+`severity: critical` makes the phone notification loud; leave the label out for a normal one. The
+file name must be unique across charts.
+
+To remove an alert, replace its rule with a `deleteRules` entry and drop the file once that has
+deployed. Removing the file alone leaves the rule running, since Grafana keeps it in its database:
+
+```yaml
+apiVersion: 1
+deleteRules:
+  - orgId: 1
+    uid: my-app-down
+```
+
 ## Scrape a new component
 
 Add a `ServiceMonitor` or `PodMonitor` to its chart, and allow Alloy in through its network policy.
