@@ -34,6 +34,7 @@ steps around it.
     helm install cilium platform/core/cilium -n kube-system \
       --set ingress.enabled=false --set certificate.enabled=false --set incusApi.enabled=false \
       --set cilium.hubble.metrics.serviceMonitor.enabled=false
+    kubectl wait --for=create crd/ciliumnetworkpolicies.cilium.io --timeout=10m
 
     helm dependency build platform/core/argocd
     helm install argocd platform/core/argocd -n argocd --create-namespace \

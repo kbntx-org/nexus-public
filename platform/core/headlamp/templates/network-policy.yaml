@@ -1,98 +1,86 @@
 {{- if .Values.networkPolicy.enabled }}
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
 metadata:
   name: headlamp
 spec:
-  podSelector:
+  endpointSelector:
     matchLabels:
       app.kubernetes.io/name: headlamp
-  policyTypes:
-    - Ingress
-    - Egress
   ingress:
-    - from:
+    - fromEndpoints:
         {{- if .Values.oauth2Proxy.enabled }}
-        - podSelector:
-            matchLabels:
-              app: headlamp-oauth2-proxy
+        - matchLabels:
+            app: headlamp-oauth2-proxy
         {{- else }}
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik-ingress
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: traefik-ingress
         {{- end }}
-      ports:
-        - port: 4466
-          protocol: TCP
+      toPorts:
+        - ports:
+            - port: "4466"
+              protocol: TCP
   egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - port: 53
-          protocol: UDP
-        - port: 53
-          protocol: TCP
-    # The API server listens on the host network, which only a port-only rule matches on every CNI.
-    - ports:
-        - port: 6443
-          protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
 {{- if .Values.oauth2Proxy.enabled }}
 ---
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
 metadata:
   name: headlamp-oauth2-proxy
 spec:
-  podSelector:
+  endpointSelector:
     matchLabels:
       app: headlamp-oauth2-proxy
-  policyTypes:
-    - Ingress
-    - Egress
   ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik-ingress
-      ports:
-        - port: 4180
-          protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: traefik-ingress
+      toPorts:
+        - ports:
+            - port: "4180"
+              protocol: TCP
   egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - port: 53
-          protocol: UDP
-        - port: 53
-          protocol: TCP
-    - to:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: headlamp
-      ports:
-        - port: 4466
-          protocol: TCP
-    # GitHub OAuth and the organization and team membership checks.
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-            except:
-              - 10.0.0.0/8
-              - 172.16.0.0/12
-              - 192.168.0.0/16
-              - 169.254.0.0/16
-      ports:
-        - port: 443
-          protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: headlamp
+      toPorts:
+        - ports:
+            - port: "4466"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: api.github.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 {{- end }}
 {{- end }}

@@ -5,9 +5,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 CLUSTER_NAME="nexus-local"
+CLUSTER_SUBNET="10.5.0.0/24"
 REGISTRY_NAME="local-registry"
+REGISTRY_IP="10.5.0.250"
 REGISTRY_PORT="5000"
 BUILDER_NAME="local-builder"
+BUILDER_IP="10.5.0.251"
 KUBERNETES_VERSION="v1.36.4"
 NODE_CPUS="12"
 NODE_MEMORY="24GiB"
@@ -78,16 +81,24 @@ create_buildx_builder() {
     docker buildx create --name "${BUILDER_NAME}" --driver docker-container --bootstrap
   fi
 
-  connect_to_cluster_network "buildx_buildkit_${BUILDER_NAME}0"
+  connect_to_cluster_network "buildx_buildkit_${BUILDER_NAME}0" "${BUILDER_IP}"
 }
 
 connect_to_cluster_network() {
   local containerName="$1"
+  local ipAddress="$2"
+  local currentIpAddress
 
-  echo "Connecting '${containerName}' to the '${CLUSTER_NAME}' network..."
-  if [ "$(docker inspect -f="{{json (index .NetworkSettings.Networks \"${CLUSTER_NAME}\")}}" "${containerName}")" = 'null' ]; then
-    docker network connect "${CLUSTER_NAME}" "${containerName}"
+  currentIpAddress="$(docker inspect -f="{{with index .NetworkSettings.Networks \"${CLUSTER_NAME}\"}}{{.IPAMConfig.IPv4Address}}{{end}}" "${containerName}" 2>/dev/null || true)"
+  if [ "${currentIpAddress}" = "${ipAddress}" ]; then
+    return
   fi
+
+  echo "Connecting '${containerName}' to the '${CLUSTER_NAME}' network at ${ipAddress}..."
+  if [ "$(docker inspect -f="{{json (index .NetworkSettings.Networks \"${CLUSTER_NAME}\")}}" "${containerName}")" != 'null' ]; then
+    docker network disconnect "${CLUSTER_NAME}" "${containerName}"
+  fi
+  docker network connect --ip "${ipAddress}" "${CLUSTER_NAME}" "${containerName}"
 }
 
 create_cluster() {
@@ -99,6 +110,7 @@ create_cluster() {
   echo "Creating Talos cluster '${CLUSTER_NAME}' (Kubernetes ${KUBERNETES_VERSION})..."
   talosctl cluster create docker \
     --name "${CLUSTER_NAME}" \
+    --subnet "${CLUSTER_SUBNET}" \
     --kubernetes-version "${KUBERNETES_VERSION}" \
     --workers 0 \
     --cpus-controlplanes "${NODE_CPUS}" \
@@ -172,7 +184,7 @@ create() {
 
   ensure_kube_context
 
-  connect_to_cluster_network "${REGISTRY_NAME}"
+  connect_to_cluster_network "${REGISTRY_NAME}" "${REGISTRY_IP}"
 
   create_buildx_builder
 
