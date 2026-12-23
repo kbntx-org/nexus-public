@@ -21,10 +21,15 @@ steps around it.
     `platform/core/kubernetes/provision/`, and
     [get the kubeconfig](how-to.md#get-the-kubeconfig-and-talosconfig).
 
-3.  **Install Cilium and ArgoCD**, without what needs CRDs. Keep the release names: ArgoCD adopts
-    them.
+3.  **Install the Prometheus CRDs, Cilium and ArgoCD**, the last two without what needs other CRDs.
+    Keep the release names: ArgoCD adopts them.
 
     ```sh
+    helm dependency build platform/core/monitoring
+    helm template monitoring platform/core/monitoring \
+      --show-only 'charts/prometheus-operator-crds/charts/crds/templates/*.yaml' \
+      | kubectl apply --server-side -f -
+
     helm dependency build platform/core/cilium
     helm install cilium platform/core/cilium -n kube-system \
       --set ingress.enabled=false --set certificate.enabled=false --set incusApi.enabled=false \
@@ -56,29 +61,15 @@ steps around it.
       --from-literal=username=postgres --from-literal=password=<superuser-password>
     ```
 
-5.  **Apply the root Application**:
+5.  **Create the root Application without auto-sync, and sync only `foundation`** (see
+    [ArgoCD design](../argocd/design.md#how-its-set-up)):
 
     ```sh
-    kubectl apply -f - <<'EOF'
-    apiVersion: argoproj.io/v1alpha1
-    kind: Application
-    metadata:
-      name: app-of-apps
-      namespace: argocd
-    spec:
-      project: default
-      source:
-        repoURL: https://github.com/kbntx-org/nexus.git
-        path: platform/services/app-of-apps
-        targetRevision: main
-      destination:
-        server: https://kubernetes.default.svc
-        namespace: argocd
-      syncPolicy:
-        automated:
-          prune: true
-          selfHeal: true
-    EOF
+    yq 'del(.spec.syncPolicy)' platform/services/app-of-apps/application.yaml | kubectl apply -f -
+    kubectl patch application app-of-apps -n argocd --type merge -p '{"operation":
+      {"initiatedBy":{"username":"rebuild"},"sync":{"resources":[
+        {"group":"argoproj.io","kind":"AppProject","name":"platform"},
+        {"group":"argoproj.io","kind":"ApplicationSet","name":"foundation"}]}}}'
     ```
 
 6.  **Unseal Vault** once its pod runs, once per key:
@@ -88,7 +79,13 @@ steps around it.
       sh -c 'VAULT_ADDR=http://127.0.0.1:8200 vault operator unseal'
     ```
 
-7.  **Sync what stays failed.** A sync that timed out isn't retried on the same commit (see
+7.  **Turn on the root's auto-sync**, which creates every other app:
+
+    ```sh
+    kubectl apply -f platform/services/app-of-apps/application.yaml
+    ```
+
+8.  **Sync what stays failed.** A sync that timed out isn't retried on the same commit (see
     [ArgoCD design](../argocd/design.md#decisions-and-gotchas)):
 
     ```sh
@@ -96,11 +93,11 @@ steps around it.
       -p '{"operation":{"initiatedBy":{"username":"rebuild"},"sync":{}}}'
     ```
 
-8.  **Stop restoring**: set each `recovery.sourcePath` back to `''` and push.
+9.  **Stop restoring**: set each `recovery.sourcePath` back to `''` and push.
 
 Done when every Application is `Synced` and `Healthy`.
 
 ## References
 
 - <a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/app-of-apps/values.yaml" target="_blank" rel="noopener"><code>app-of-apps/values.yaml</code></a>
-  — the `ApplicationSet` and its retry policy
+  — the `ApplicationSet`s and their retry policy

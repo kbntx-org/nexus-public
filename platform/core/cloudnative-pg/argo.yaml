@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
 app: cloudnative-pg
-project: platform
+layer: foundation
 environments:
   - env: prod
 serverSideApply: true

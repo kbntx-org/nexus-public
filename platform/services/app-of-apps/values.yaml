@@ -31,8 +31,6 @@ argocd-apps:
       destinations:
         - server: https://kubernetes.default.svc
           namespace: product-*
-      # Argo CD also hides the kinds a project doesn't permit from its resource tree, so the Pods
-      # behind a Deployment, Job or CNPG Cluster need the whole core group to show up.
       namespaceResourceWhitelist:
         - group: ''
           kind: '*'
@@ -65,49 +63,55 @@ argocd-apps:
           kind: LimitRange
 
   applicationsets:
-    applications:
+    foundation:
       namespace: argocd
+      additionalAnnotations: &applicationSetAnnotations
+        argocd.argoproj.io/sync-options: Prune=false
       goTemplate: true
-      goTemplateOptions:
+      goTemplateOptions: &goTemplateOptions
         - missingkey=error
       generators:
-        - matrix:
+        - matrix: &platformMatrix
             generators:
               - git:
                   repoURL: https://github.com/kbntx-org/nexus.git
                   revision: main
                   files:
                     - path: '**/argo.yaml'
+                    - path: apps/**/argo.yaml
+                      exclude: true
                     # Not supported on Talos. Delete Sysbox once CI can push images again: removing the Nx
                     # project rebuilds every image.
                     - path: platform/core/sysbox/deploy/argo.yaml
                       exclude: true
               - list:
                   elementsYaml: '{{ toJson .environments }}'
-      # Lets auto-sync be turned off from the ArgoCD UI, during an incident or a database restore,
-      # without the ApplicationSet turning it back on.
-      ignoreApplicationDifferences:
+          selector:
+            matchLabels:
+              layer: foundation
+      ignoreApplicationDifferences: &ignoreApplicationDifferences
         - jsonPointers:
             - /spec/syncPolicy/automated
-      syncPolicy:
-        # Deleting the ApplicationSet itself leaves every app running instead of deleting them all.
+      syncPolicy: &syncPolicy
         preserveResourcesOnDeletion: true
-      # prod keeps the bare names the Applications had before the ApplicationSet adopted them.
       template:
-        metadata:
+        metadata: &metadata
           name: '{{ .app }}{{ if ne .env "prod" }}-{{ .env }}{{ end }}'
-        spec:
-          project: '{{ .project }}'
-          destination:
+        spec: &platformSpec
+          project: platform
+          destination: &destination
             server: https://kubernetes.default.svc
             namespace: '{{ dig "namespace" .app . }}{{ if ne .env "prod" }}-{{ .env }}{{ end }}'
-      # The template only reads the argo.yaml keys listed in argo.schema.json.
-      templatePatch: |
+      templatePatch: &templatePatch |
         {{- $valueFiles := dig "valueFiles" (list) . }}
         {{- $autoSync := dig "autoSync" true . }}
         metadata:
           labels:
             nexus/auto-sync: {{ $autoSync | toString | quote }}
+          {{- if dig "deleteResources" true . }}
+          finalizers:
+            - resources-finalizer.argocd.argoproj.io
+          {{- end }}
         spec:
           {{- with dig "manifestsValues" "" . }}
           sources:
@@ -135,7 +139,6 @@ argocd-apps:
               prune: true
               selfHeal: true
             {{- end }}
-            # On a new cluster, apps wait for the CRDs and secrets of others that are still syncing.
             retry:
               limit: -1
               refresh: true
@@ -149,3 +152,46 @@ argocd-apps:
               {{- if dig "serverSideApply" false . }}
               - ServerSideApply=true
               {{- end }}
+
+    platform:
+      namespace: argocd
+      additionalAnnotations: *applicationSetAnnotations
+      goTemplate: true
+      goTemplateOptions: *goTemplateOptions
+      generators:
+        - matrix: *platformMatrix
+          selector:
+            matchExpressions:
+              - key: layer
+                operator: NotIn
+                values: [foundation]
+      ignoreApplicationDifferences: *ignoreApplicationDifferences
+      syncPolicy: *syncPolicy
+      template:
+        metadata: *metadata
+        spec: *platformSpec
+      templatePatch: *templatePatch
+
+    product:
+      namespace: argocd
+      additionalAnnotations: *applicationSetAnnotations
+      goTemplate: true
+      goTemplateOptions: *goTemplateOptions
+      generators:
+        - matrix:
+            generators:
+              - git:
+                  repoURL: https://github.com/kbntx-org/nexus.git
+                  revision: main
+                  files:
+                    - path: apps/**/argo.yaml
+              - list:
+                  elementsYaml: '{{ toJson .environments }}'
+      ignoreApplicationDifferences: *ignoreApplicationDifferences
+      syncPolicy: *syncPolicy
+      template:
+        metadata: *metadata
+        spec:
+          project: product
+          destination: *destination
+      templatePatch: *templatePatch

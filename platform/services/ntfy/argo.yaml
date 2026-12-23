@@ -1,5 +1,4 @@
 # yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
 app: ntfy
-project: platform
 environments:
   - env: prod

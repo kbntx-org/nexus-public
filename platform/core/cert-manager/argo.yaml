@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
 app: cert-manager
-project: platform
+layer: foundation
 environments:
   - env: prod

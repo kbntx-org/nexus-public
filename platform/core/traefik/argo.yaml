@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
 app: traefik-ingress
-project: platform
+layer: foundation
 environments:
   - env: prod
     valueFiles:

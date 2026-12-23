@@ -18,14 +18,18 @@ change** to something this repository builds an image for goes through [CI](../c
 which then bumps the image tag (see [Deploys](../deploys/design.md)).
 
 One root `Application`, created by hand once, renders the `app-of-apps` chart: the two projects, an
-admission policy and one `ApplicationSet` that generates an `Application` per environment of every
-`argo.yaml` in the repository. Bootstrapping the platform is one sync of the root. `prod` keeps the
-bare app name and namespace; any other environment adds `-<env>` to both.
+admission policy and the `ApplicationSet`s. Each generates an `Application` per environment of every
+`argo.yaml` it selects: `product` takes those under `apps/`, `foundation` those marked
+`layer: foundation`, and `platform` the rest. `prod` keeps the bare app name and namespace; any
+other environment adds `-<env>` to both.
 
 | Project    | Holds                       | Permissions                                                                                 |
 | ---------- | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `platform` | Every chart outside `apps/` | Any namespace and resource, cluster-scoped included                                         |
 | `product`  | Charts under `apps/`        | The namespaces its `destinations` allow, whitelisted kinds, no `ResourceQuota`/`LimitRange` |
+
+On a new cluster, only `foundation` is synced at first: what the other apps need to start, up to
+Vault. Once Vault is unsealed, syncing the whole root creates the rest.
 
 Apps that ship an image use a multi-source `Application`: the chart from this repository, plus the
 values file named by `manifestsValues` from
@@ -36,14 +40,21 @@ where CI writes the tag. ArgoCD polls both repositories, so a change lands withi
 
 - **One `argo.yaml` per chart instead of a central list**, so a chart's deployment lives next to it
   and new environments derive from it.
+- **The folder decides the project**, not a key in `argo.yaml`, so a product app can't ask for
+  platform permissions.
+- **Moving an app between `ApplicationSet`s deletes it, with its data**: changing `layer` on a
+  deployed app, or renaming an `ApplicationSet`, does that. Merge `deleteResources: false` first and
+  let it sync: the app's resources then keep running and the new `Application` adopts them.
+- **The layers are synced by hand, not with progressive syncs**, which turn auto-sync off. On a
+  running cluster they order nothing.
 - **Bootstrapping is by hand**: Cilium, ArgoCD, its GitHub App repository credentials and the root
   `Application` (see [Rebuild the cluster](../kubernetes/rebuild-the-cluster.md)).
 - **Retries never stop, but a sync does after 15 minutes**: on a new cluster apps wait for other
   apps' CRDs and for Vault to be unsealed. Each retry uses the latest commit; a timed-out sync waits
   for the next commit or a manual sync.
 - **A `ValidatingAdmissionPolicy` ties `product` to `apps/`**, and forbids moving an existing
-  `Application` into `product`, because an `AppProject` restricts repositories, not paths: a wrong
-  project would silently give a product chart platform permissions. CEL runs in the API server, so
+  `Application` into `product`, because an `AppProject` restricts repositories, not paths, and an
+  `Application` can also be created outside the `ApplicationSet`s. CEL runs in the API server, so
   there is no webhook server or certificate to operate.
 - **A kind outside the `product` whitelist fails to sync and is hidden from the resource tree**,
   even when an operator created it. That's why the whole core group is open: the Pods behind a
@@ -53,8 +64,8 @@ where CI writes the tag. ArgoCD polls both repositories, so a change lands withi
   **Argo CD - Applications** dashboard lists apps whose live setting differs.
 - **Deleting an `Application` deletes what it deployed** (the foreground resources finalizer),
   unless `deleteResources: false`. Removing an `argo.yaml`, an environment, or renaming `app` does
-  exactly that: a stateful app loses its data. Deleting the `ApplicationSet` itself deletes nothing
-  (`preserveResourcesOnDeletion`).
+  exactly that: a stateful app loses its data. Deleting an `ApplicationSet` does it to all its apps,
+  so the root never prunes one (`Prune=false`).
 - **Login is GitHub SSO through Dex**, with a GitHub team mapped to `role:admin`; the local `admin`
   account is disabled.
 - **The reconcile and git duration histograms top out at 16s and 20s**: a slower call shows at the
@@ -63,7 +74,7 @@ where CI writes the tag. ArgoCD polls both repositories, so a change lands withi
 ## References
 
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/services/app-of-apps" target="_blank" rel="noopener"><code>platform/services/app-of-apps/</code></a>
-  — projects, admission policy and the `ApplicationSet`
+  — projects, admission policy, `ApplicationSet`s and the root `Application`
 - <a href="https://github.com/kbntx-org/nexus/blob/main/.yaml-schemas/argo.schema.json" target="_blank" rel="noopener"><code>.yaml-schemas/argo.schema.json</code></a>
   — every key an `argo.yaml` can set
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/argocd" target="_blank" rel="noopener"><code>platform/core/argocd/</code></a>

@@ -1,18 +1,18 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "argo.yaml",
-  "description": "Deploys the Helm chart in this directory: the applications ApplicationSet generates one ArgoCD Application per environment listed here.",
+  "description": "Deploys the Helm chart in this directory: an ApplicationSet generates one ArgoCD Application per environment listed here, in the product project under apps/ and in the platform project anywhere else.",
   "type": "object",
-  "required": ["app", "project", "environments"],
+  "required": ["app", "environments"],
   "additionalProperties": false,
   "properties": {
     "app": {
       "description": "Application name, unique across the repository.",
       "$ref": "#/definitions/name"
     },
-    "project": {
-      "description": "ArgoCD project. A chart under apps/ must use product, any other chart platform; the API server rejects any other pairing.",
-      "enum": ["platform", "product"]
+    "layer": {
+      "description": "Set to foundation for an app the others need before Vault is unsealed on a new cluster: the foundation ApplicationSet then generates it. Adding or removing it on a deployed app moves the app between ApplicationSets, which deletes it and its data.",
+      "enum": ["foundation"]
     },
     "namespace": {
       "description": "Destination namespace. Defaults to app.",

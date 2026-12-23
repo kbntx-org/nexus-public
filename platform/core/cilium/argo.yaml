@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
 app: cilium
-project: platform
+layer: foundation
 namespace: kube-system
 environments:
   - env: prod

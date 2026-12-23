@@ -13,17 +13,16 @@ the UI.
 ```yaml
 # yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
 app: my-app # unique across the repository
-project: platform # product under apps/, platform anywhere else
 environments:
   - env: prod
 manifestsValues: my-app/values.yaml # only for an app CI builds an image for; created on first deploy
 ```
 
-A product app under `apps/` needs a namespace the `product` project's `destinations` allow (set
-`namespace` in `argo.yaml` if the app name doesn't match), and a kind outside its whitelist needs
-its API group added, both in
+The folder decides the project: `product` under `apps/`, `platform` anywhere else. A product app
+needs a namespace the `product` project's `destinations` allow (set `namespace` in `argo.yaml` if
+the app name doesn't match), and a kind outside its whitelist needs its API group added, both in
 <a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/app-of-apps/values.yaml" target="_blank" rel="noopener"><code>app-of-apps/values.yaml</code></a>.
-The other keys (`namespace`, an environment's `valueFiles`, `autoSync`, `serverSideApply`,
+The other keys (`namespace`, `layer`, an environment's `valueFiles`, `autoSync`, `serverSideApply`,
 `deleteResources`) are described in the schema.
 
 ## Remove or rename an app
