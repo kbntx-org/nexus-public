@@ -302,13 +302,22 @@ delete() {
   cd "${REPO_ROOT}"
 
   echo "Removing registry container '${REGISTRY_NAME}'..."
-  docker rm --force "${REGISTRY_NAME}" 2>/dev/null || true
+  docker rm --force --volumes "${REGISTRY_NAME}" 2>/dev/null || true
 
   echo "Removing buildx builder '${BUILDER_NAME}'..."
   docker buildx rm "${BUILDER_NAME}" 2>/dev/null || true
 
+  local nodeVolumes
+  read -r -a nodeVolumes <<< "$(docker ps --all --quiet --filter "label=talos.cluster.name=${CLUSTER_NAME}" \
+    | xargs -r docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}')"
+
   echo "Deleting Talos cluster '${CLUSTER_NAME}'..."
   talosctl cluster destroy --name "${CLUSTER_NAME}" || true
+
+  if [ "${#nodeVolumes[@]}" -gt 0 ]; then
+    echo "Removing the nodes' volumes..."
+    docker volume rm "${nodeVolumes[@]}" > /dev/null || true
+  fi
 
   echo "Removing '${CLUSTER_NAME}' from the kubeconfig..."
   kubectl config delete-context "${KUBE_CONTEXT}" &> /dev/null || true
