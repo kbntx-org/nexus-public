@@ -207,71 +207,71 @@ url = "https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1
 url_api = "https://api.github.com/repos/docker/buildx/releases/assets/769871908"
 
 [[tools."github:lxc/incus"]]
-version = "7.7.0"
+version = "7.8.0"
 backend = "github:lxc/incus"
-specifiers = ["v7.7.0"]
-
-[tools."github:lxc/incus".options]
-asset_pattern = "bin.linux.incus.aarch64"
-
-[tools."github:lxc/incus"."platforms.linux-arm64"]
-checksum = "sha256:8d17f7bbe1e59d3b3bd613d5051776d31337d0995ae36e7a3acf33b7636ea47e"
-url = "https://github.com/lxc/incus/releases/download/v7.7.0/bin.linux.incus.aarch64"
-url_api = "https://api.github.com/repos/lxc/incus/releases/assets/798753720"
-provenance = "github-attestations"
-
-[tools."github:lxc/incus"."platforms.linux-arm64-musl"]
-checksum = "sha256:8d17f7bbe1e59d3b3bd613d5051776d31337d0995ae36e7a3acf33b7636ea47e"
-url = "https://github.com/lxc/incus/releases/download/v7.7.0/bin.linux.incus.aarch64"
-url_api = "https://api.github.com/repos/lxc/incus/releases/assets/798753720"
-provenance = "github-attestations"
-
-[[tools."github:lxc/incus"]]
-version = "7.7.0"
-backend = "github:lxc/incus"
-specifiers = ["v7.7.0"]
+specifiers = ["v7.8.0"]
 
 [tools."github:lxc/incus".options]
 asset_pattern = "bin.linux.incus.x86_64"
 
 [tools."github:lxc/incus"."platforms.linux-x64"]
-checksum = "sha256:e828b61eac8b23d98d5f576eebcdda1419f7caca9632bd64bbef76bdeafb752f"
-url = "https://github.com/lxc/incus/releases/download/v7.7.0/bin.linux.incus.x86_64"
-url_api = "https://api.github.com/repos/lxc/incus/releases/assets/798753364"
+checksum = "sha256:4234597167435d6dcf011e36f693dd0c4bd2790039c798601bf60e6018b45a5d"
+url = "https://github.com/lxc/incus/releases/download/v7.8.0/bin.linux.incus.x86_64"
+url_api = "https://api.github.com/repos/lxc/incus/releases/assets/899216080"
 provenance = "github-attestations"
 
 [tools."github:lxc/incus"."platforms.linux-x64-musl"]
-checksum = "sha256:e828b61eac8b23d98d5f576eebcdda1419f7caca9632bd64bbef76bdeafb752f"
-url = "https://github.com/lxc/incus/releases/download/v7.7.0/bin.linux.incus.x86_64"
-url_api = "https://api.github.com/repos/lxc/incus/releases/assets/798753364"
+checksum = "sha256:4234597167435d6dcf011e36f693dd0c4bd2790039c798601bf60e6018b45a5d"
+url = "https://github.com/lxc/incus/releases/download/v7.8.0/bin.linux.incus.x86_64"
+url_api = "https://api.github.com/repos/lxc/incus/releases/assets/899216080"
 provenance = "github-attestations"
 
 [[tools."github:lxc/incus"]]
-version = "7.7.0"
+version = "7.8.0"
 backend = "github:lxc/incus"
-specifiers = ["v7.7.0"]
+specifiers = ["v7.8.0"]
 
 [tools."github:lxc/incus".options]
 asset_pattern = "bin.macos.incus.aarch64"
 
 [tools."github:lxc/incus"."platforms.macos-arm64"]
-checksum = "sha256:dca49675e0718c7cd539b23bbf8e6585e1e2a5ab18601dd9357b6a9c2d4a12d7"
-url = "https://github.com/lxc/incus/releases/download/v7.7.0/bin.macos.incus.aarch64"
-url_api = "https://api.github.com/repos/lxc/incus/releases/assets/798753833"
+checksum = "sha256:c870edd6e9c61c2132f60df724a1ec0208d99cfa871f5e5145b9abad31a6691b"
+url = "https://github.com/lxc/incus/releases/download/v7.8.0/bin.macos.incus.aarch64"
+url_api = "https://api.github.com/repos/lxc/incus/releases/assets/899216066"
 provenance = "github-attestations"
 
 [[tools."github:lxc/incus"]]
-version = "7.7.0"
+version = "7.8.0"
 backend = "github:lxc/incus"
-specifiers = ["v7.7.0"]
+specifiers = ["v7.8.0"]
+
+[tools."github:lxc/incus".options]
+asset_pattern = "bin.linux.incus.aarch64"
+
+[tools."github:lxc/incus"."platforms.linux-arm64"]
+checksum = "sha256:2324c1b3b06c03b80b6e2e6457e10a4ae97edf3f3dce55fbf2d2fddc46e162d4"
+url = "https://github.com/lxc/incus/releases/download/v7.8.0/bin.linux.incus.aarch64"
+url_api = "https://api.github.com/repos/lxc/incus/releases/assets/899216263"
+provenance = "github-attestations"
+
+[tools."github:lxc/incus"."platforms.linux-arm64-musl"]
+checksum = "sha256:2324c1b3b06c03b80b6e2e6457e10a4ae97edf3f3dce55fbf2d2fddc46e162d4"
+url = "https://github.com/lxc/incus/releases/download/v7.8.0/bin.linux.incus.aarch64"
+url_api = "https://api.github.com/repos/lxc/incus/releases/assets/899216263"
+provenance = "github-attestations"
+
+[[tools."github:lxc/incus"]]
+version = "7.8.0"
+backend = "github:lxc/incus"
+specifiers = ["v7.8.0"]
 
 [tools."github:lxc/incus".options]
 asset_pattern = "bin.macos.incus.x86_64"
 
 [tools."github:lxc/incus"."platforms.macos-x64"]
-checksum = "sha256:6a0a07c63891b351d46d006bcedb0718403a2bcc5f22ce9c6bb9afe704ff5e6a"
-url = "https://github.com/lxc/incus/releases/download/v7.7.0/bin.macos.incus.x86_64"
-url_api = "https://api.github.com/repos/lxc/incus/releases/assets/798753365"
+checksum = "sha256:9a3d6b77e2087c6fa07e2d28e439baf37cfde5e1a5ed15dd016e23538638adb5"
+url = "https://github.com/lxc/incus/releases/download/v7.8.0/bin.macos.incus.x86_64"
+url_api = "https://api.github.com/repos/lxc/incus/releases/assets/899216070"
 provenance = "github-attestations"
 
 [[tools.helm]]

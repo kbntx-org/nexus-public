@@ -33,7 +33,7 @@ colima = "0.10.3"
 lima = "2.3.1"
 
 [tools."github:lxc/incus"]
-version = "v7.7.0"
+version = "v7.8.0"
 bin = "incus"
 
 [tools."github:lxc/incus".platforms]
