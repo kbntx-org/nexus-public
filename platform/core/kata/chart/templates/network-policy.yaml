@@ -1,0 +1,14 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kata-kernel
+spec:
+  endpointSelector:
+    matchLabels:
+      app: kata-kernel
+  ingress:
+    - {}
+  egress:
+    - {}
+{{- end }}

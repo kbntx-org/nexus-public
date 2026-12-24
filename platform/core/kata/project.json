@@ -1,0 +1,15 @@
+{
+  "name": "kata",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "platform/core/kata",
+  "tags": [],
+  "targets": {
+    "build-ci": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tools/docker-build-and-push.sh platform/core/kata/Dockerfile platform/core/kata --tag registry.kbntx.com/kata:$IMAGE_TAG"
+      }
+    }
+  }
+}

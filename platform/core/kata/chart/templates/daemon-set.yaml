@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: kata-kernel
+  labels:
+    app: kata-kernel
+spec:
+  selector:
+    matchLabels:
+      app: kata-kernel
+  template:
+    metadata:
+      labels:
+        app: kata-kernel
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 0
+      nodeSelector:
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+      tolerations:
+        {{- toYaml .Values.tolerations | nindent 8 }}
+      volumes:
+        - name: kernel
+          hostPath:
+            path: {{ .Values.kernelDirectory }}
+            type: DirectoryOrCreate
+        - name: extension
+          hostPath:
+            path: /usr/local/share/kata-containers
+            type: Directory
+      containers:
+        - name: install
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -euc
+            - |
+              cp /vmlinux /kernel/vmlinux.new
+              mv /kernel/vmlinux.new /kernel/vmlinux
+              sed 's|^kernel = .*|kernel = "{{ .Values.kernelDirectory }}/vmlinux"|' /extension/configuration.toml > /kernel/configuration.toml.new
+              grep -q '^kernel = "{{ .Values.kernelDirectory }}/vmlinux"$' /kernel/configuration.toml.new
+              mv /kernel/configuration.toml.new /kernel/configuration.toml
+              exec sleep infinity
+          volumeMounts:
+            - name: kernel
+              mountPath: /kernel
+            - name: extension
+              mountPath: /extension
+              readOnly: true
+          resources:
+            requests:
+              cpu: 1m
+              memory: 4Mi
+            limits:
+              memory: 64Mi

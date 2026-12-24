@@ -16,6 +16,8 @@ incusApi:
 
 cilium:
   kubeProxyReplacement: true
+  socketLB:
+    hostNamespaceOnly: true
   bandwidthManager:
     enabled: true
   rollOutCiliumPods: true

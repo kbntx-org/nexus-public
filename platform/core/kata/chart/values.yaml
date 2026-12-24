@@ -1,0 +1,18 @@
+image:
+  repository: registry.kbntx.com/kata
+  tag: ''
+
+runtimeClass: kata-ebpf
+kernelDirectory: /var/lib/kata-ebpf
+
+nodeSelector:
+  sandbox-support: 'true'
+
+tolerations:
+  - key: sandbox-support
+    operator: Equal
+    value: 'true'
+    effect: NoSchedule
+
+networkPolicy:
+  enabled: true

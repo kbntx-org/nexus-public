@@ -45,6 +45,9 @@ which controls the whole host, except in the namespaces listed in `incusApi.allo
 - **The agent runs with an explicit capability list**, without `SYS_MODULE`, and doesn't mount
   cgroups: Talos only loads signed kernel modules and already mounts cgroup v2 on its read-only
   root.
+- **Service addresses are translated per packet for pods**, not when a pod opens a connection
+  (`socketLB.hostNamespaceOnly`). A Kata pod opens its connections in its own kernel, where Cilium
+  can't see them, so without this it reaches neither Services nor the cluster's DNS.
 - **The Incus API is the only deny rule.** Any other second policy on the same pod widens what it
   reaches: keep one policy per pod, and exclude a pod with its own policy from its namespace's
   (`argocd-server`, Grafana). The deny sets `enableDefaultDeny` to `false`, or every pod without a
