@@ -25,6 +25,18 @@ spec:
         - name: repos-config
           configMap:
             name: atlantis-repos-config
+        - name: incus-config
+          projected:
+            sources:
+              - configMap:
+                  name: atlantis-incus-config
+              - secret:
+                  name: atlantis
+                  items:
+                    - key: TF_VAR_nexus_incus_crt
+                      path: client.crt
+                    - key: TF_VAR_nexus_incus_private_key
+                      path: client.key
       containers:
         - name: atlantis
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -48,6 +60,8 @@ spec:
               value: /atlantis
             - name: ATLANTIS_PORT
               value: "4141"
+            - name: INCUS_CONF
+              value: /etc/incus
           envFrom:
             - secretRef:
                 name: atlantis
@@ -56,6 +70,9 @@ spec:
               mountPath: /atlantis
             - name: repos-config
               mountPath: /etc/atlantis
+              readOnly: true
+            - name: incus-config
+              mountPath: /etc/incus
               readOnly: true
           ports:
             - name: atlantis

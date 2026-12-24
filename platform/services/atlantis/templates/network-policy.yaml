@@ -32,6 +32,20 @@ spec:
         - ports:
             - port: "8011"
               protocol: TCP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "50000"
+              protocol: TCP
+    - toCIDR:
+        - 10.0.0.1/32
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:

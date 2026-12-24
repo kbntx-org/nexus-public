@@ -5,3 +5,16 @@ metadata:
 data:
   repos.yaml: |
 {{ .Files.Get "files/repos.yaml" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: atlantis-incus-config
+data:
+  config.yml: |
+    default-remote: nuc
+    remotes:
+      nuc:
+        addr: {{ .Values.incusUrl }}
+        auth_type: tls
+        protocol: incus

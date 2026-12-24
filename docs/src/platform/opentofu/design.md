@@ -17,7 +17,8 @@ Each stack is a folder in its component (`platform/core/warp/`,
 `platform/core/kubernetes/provision/`), with its state encrypted in R2. Atlantis plans the stacks
 registered as projects in `atlantis.yaml`. Atlantis runs in the cluster, from a hand-written chart,
 and only GitHub's webhook reaches it from outside. Its credentials and stack variables
-(`TF_VAR_<variable>`) come from Vault.
+(`TF_VAR_<variable>`) come from Vault, including the client certificate it uses for Incus, which
+only gives access to the cluster's project.
 
 ## Decisions and gotchas
 
