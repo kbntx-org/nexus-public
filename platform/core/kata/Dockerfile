@@ -16,6 +16,6 @@ RUN archive="kata-go-static-${KATA_VERSION}-amd64.tar.zst" \
     && tar --zstd -xf "${archive}" --wildcards './opt/kata/share/kata-containers/vmlinux-*-debug' \
     && x86_64-linux-gnu-strip --strip-debug -o vmlinux opt/kata/share/kata-containers/vmlinux-*-debug
 
-FROM busybox:1.37 AS prod
+FROM busybox:1.38 AS prod
 
 COPY --from=kernel /kata/vmlinux /vmlinux
