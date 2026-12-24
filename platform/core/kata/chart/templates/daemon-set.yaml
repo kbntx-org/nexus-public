@@ -23,11 +23,9 @@ spec:
         - name: kernel
           hostPath:
             path: {{ .Values.kernelDirectory }}
-            type: DirectoryOrCreate
         - name: extension
           hostPath:
             path: /usr/local/share/kata-containers
-            type: Directory
       containers:
         - name: install
           image: {{ .Values.image.repository }}:{{ .Values.image.tag }}

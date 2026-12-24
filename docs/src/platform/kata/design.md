@@ -21,6 +21,8 @@ replace [Sysbox](../sysbox/design.md), which doesn't support Talos.
   needs inside the VM. It is Kata's own build, stripped of its debug symbols.
 - **The label names the capability, not Kata**, so another runtime could take its place.
 - **The VM is sized from the pod's limits.** Without a CPU limit it gets a single vCPU.
+- **The DaemonSet's `hostPath` volumes set no `type`**: the kubelet does that check from its own
+  container, which on Talos doesn't see the folders the extension adds.
 - **A pod can fail to start on a new node** until the DaemonSet has copied the kernel. Kubernetes
   retries it.
 
