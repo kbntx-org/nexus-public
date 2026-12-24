@@ -11,6 +11,22 @@ data "talos_image_factory_urls" "nexus" {
   disk_image_format = "qcow2"
 }
 
+resource "talos_image_factory_schematic" "kata" {
+  schematic = yamlencode({
+    customization = {
+      systemExtensions = {
+        officialExtensions = ["siderolabs/kata-containers"]
+      }
+    }
+  })
+}
+
+data "talos_image_factory_urls" "kata" {
+  schematic_id  = talos_image_factory_schematic.kata.id
+  talos_version = local.talos_version
+  platform      = "nocloud"
+}
+
 resource "terraform_data" "talos_image" {
   triggers_replace = data.talos_image_factory_urls.nexus.urls.disk_image
 

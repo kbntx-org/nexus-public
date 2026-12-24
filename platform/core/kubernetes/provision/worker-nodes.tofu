@@ -3,10 +3,48 @@ locals {
     "${local.cluster_name}-general-0" = {
       address = "10.0.0.20"
       cpu     = 10
+      memory  = "16GiB"
+      disk    = "200GiB"
+      image   = data.talos_image_factory_urls.nexus.urls.installer
+      patches = []
+    }
+    "${local.cluster_name}-sandbox-0" = {
+      address = "10.0.0.30"
+      cpu     = 8
       memory  = "28GiB"
       disk    = "200GiB"
+      image   = data.talos_image_factory_urls.kata.urls.installer
+      patches = concat(local.sandbox_patches, local.kata_patches)
     }
   }
+
+  sandbox_patches = [
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeNodeConfig"
+      labels = {
+        sandbox-support = "true"
+      }
+      taints = {
+        sandbox-support = "true:NoSchedule"
+      }
+    }),
+  ]
+
+  kata_patches = [
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "CRICustomizationConfig"
+      name       = "kata-ebpf"
+      content    = <<-TOML
+        [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.kata-ebpf]
+        runtime_type = "io.containerd.kata.v2"
+        privileged_without_host_devices = true
+        [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.kata-ebpf.options]
+        ConfigPath = "/var/lib/kata-ebpf/configuration.toml"
+      TOML
+    }),
+  ]
 }
 
 resource "incus_instance" "worker" {
@@ -96,6 +134,7 @@ data "talos_machine_configuration" "worker" {
         volumeType = "directory"
       }),
     ],
+    each.value.patches,
   )
 }
 
@@ -106,7 +145,7 @@ resource "talos_machine" "worker" {
   endpoint                        = local.control_plane.address
   client_configuration            = talos_machine_secrets.nexus.client_configuration
   machine_configuration           = data.talos_machine_configuration.worker[each.key].machine_configuration
-  image                           = data.talos_image_factory_urls.nexus.urls.installer
+  image                           = each.value.image
   drain_on_upgrade                = false
   ignore_kubernetes_upgrade_drift = true
 

@@ -12,3 +12,9 @@ projects:
     autoplan:
       when_modified:
         - '**/*'
+
+  - name: kubernetes
+    dir: platform/core/kubernetes/provision
+    autoplan:
+      when_modified:
+        - '**/*'

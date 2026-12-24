@@ -34,7 +34,8 @@ bill.
 - **Volumes are local** (`local-path`, the default class), so a replaced worker loses them.
 - **Incus cuts a VM's power 30 seconds into a NUC shutdown**, and workers need up to 5 minutes for
   databases to stop cleanly: stop the VMs first.
-- **Not in Atlantis**: it runs on the cluster these stacks create.
+- **Atlantis runs on the cluster it changes**: it can add or resize a node, but upgrading Talos,
+  replacing its own node or rebuilding the cluster is done from your machine.
 
 ## References
 

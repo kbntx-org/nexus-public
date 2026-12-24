@@ -26,8 +26,8 @@ only gives access to the cluster's project.
   was reviewed.
 - **Autoplan is off and there are no apply requirements**: plans run on demand, and with a single
   maintainer no review could satisfy a requirement.
-- **The Incus and Kubernetes stacks are applied from your machine**, not Atlantis: Atlantis runs on
-  the cluster they create, so it can't rebuild it, and a plan that replaces its node would kill the
+- **Some changes are applied from your machine**, not Atlantis: the Incus stacks, and in the
+  Kubernetes stack whatever reboots or replaces the node Atlantis runs on, since that would kill the
   apply (see [Kubernetes](../kubernetes/how-to.md)).
 - **`required_version` is pinned to the `opentofu` version in `mise.toml`**: Atlantis installs the
   version `required_version` names, your shell the one in `mise.toml`, and Renovate bumps both in

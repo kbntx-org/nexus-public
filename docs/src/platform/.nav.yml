@@ -13,6 +13,7 @@ nav:
   - Compute:
       - kubernetes
       - cilium
+      - kata
       - sysbox
   - Network & access:
       - cloudflare
