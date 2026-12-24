@@ -120,6 +120,8 @@ resource "talos_machine" "worker" {
   depends_on = [talos_machine.control_plane]
 
   lifecycle {
-    replace_triggered_by = [incus_instance.worker[each.key]]
+    # The architecture only changes in a plan that replaces the VM. Watching the whole VM would also reset
+    # the node, and erase its volumes, when the VM is resized.
+    replace_triggered_by = [incus_instance.worker[each.key].architecture]
   }
 }
