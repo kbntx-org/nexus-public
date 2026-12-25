@@ -19,6 +19,8 @@ pnpm lockfile fix-up) run with our pinned versions, not a Renovate image's.
   be pulled. mise and pnpm apply the same age to manual installs.
 - **Minor and patch updates auto-merge** once checks pass; majors and `0.x` minors wait for a
   review.
+- **Images of Incus containers wait for a review too**: merging doesn't deploy them, someone has to
+  run `tofu apply`.
 - **Talos and Kubernetes versions aren't tracked**: they are bumped by hand in the cluster stack
   (see [Upgrade](../kubernetes/how-to.md#upgrade-talos-or-kubernetes)), since each bump reboots the
   nodes.

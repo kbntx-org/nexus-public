@@ -21,7 +21,7 @@ itself.
    <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-devices/warp/" target="_blank" rel="noopener">WARP</a>
    and two tunnels: the cluster's tunnel routes the pod and service ranges, so a WARP device reaches
    internal apps and databases directly; the bastion's tunnel routes the nodes' network, for
-   `kubectl` and `talosctl`.
+   `kubectl`, `talosctl` and the registry.
 
 The repository's own `cloudflare-controller` reconciles three CRDs through the Cloudflare API, so
 each chart declares its Cloudflare objects next to its workload instead of in OpenTofu:
@@ -36,8 +36,10 @@ each chart declares its Cloudflare objects next to its workload instead of in Op
 
 ## Decisions and gotchas
 
-- **external-dns is the zone's only writer**, which is why the controller hands it a `DNSEndpoint`
-  instead of calling the DNS API itself.
+- **external-dns writes every record the cluster needs**, which is why the controller hands it a
+  `DNSEndpoint` instead of calling the DNS API itself. Only the
+  [registry](../container-registry/design.md)'s record comes from OpenTofu, since the registry has
+  to resolve without the cluster.
 - **The bastion's `cloudflared` can't live in the cluster**: it is how you reach the nodes while the
   cluster is broken or not built yet. It runs as a container on Incus, next to the VMs; OpenTofu
   creates its tunnel and passes the token in the container's environment, so the token never leaves

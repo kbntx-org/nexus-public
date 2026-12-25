@@ -36,8 +36,8 @@ which controls the whole host, except in the namespaces listed in `incusApi.allo
   Cilium operator creates once it runs: a rebuild waits for it before installing ArgoCD.
 - **Host-network peers are entities.** `kube-apiserver` is the API server, `host` and `remote-node`
   the nodes (kubelet and Hubble metrics), `cluster` every pod and node (Traefik's internal
-  entrypoint, which nodes pull images through). Webhooks also accept `host` and `remote-node`: in
-  tunnel mode a call from the API server on another node can arrive with its node's identity.
+  entrypoint). Webhooks also accept `host` and `remote-node`: in tunnel mode a call from the API
+  server on another node can arrive with its node's identity.
 - **Internet egress is by port, not by DNS name.** `toFQDNs` would be tighter, but it opens only the
   addresses Cilium has seen in the pod's own DNS lookups. Applied to a running pod it blocks
   everything until the next lookup: it cut the cluster's tunnel, and with it all WARP access,
@@ -61,5 +61,5 @@ which controls the whole host, except in the namespaces listed in `incusApi.allo
 
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/cilium" target="_blank" rel="noopener"><code>platform/core/cilium/</code></a>
   — Cilium and Hubble
-- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/zot/templates/network-policy.yaml" target="_blank" rel="noopener"><code>zot/templates/network-policy.yaml</code></a>
+- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/ntfy/templates/network-policy.yaml" target="_blank" rel="noopener"><code>ntfy/templates/network-policy.yaml</code></a>
   — an example policy

@@ -1,4 +1,0 @@
-# yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
-app: zot
-environments:
-  - env: prod

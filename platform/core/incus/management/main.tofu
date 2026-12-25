@@ -3,6 +3,7 @@ locals {
   incus_address         = split("/", local.bridge_address)[0]
   control_plane_host    = "nexus-control-plane.kbntx.com"
   control_plane_address = "10.0.0.10"
+  zot_traefik_address   = "10.0.0.6"
 
   dnsmasq_records = [
     "host-record=${local.control_plane_host},${local.control_plane_address}",
@@ -19,6 +20,35 @@ resource "incus_network_acl" "block_home_network" {
       action      = "reject"
       destination = "192.168.0.0/16"
       state       = "enabled"
+    },
+  ]
+}
+
+resource "incus_network_acl" "zot" {
+  name        = "zot"
+  description = "Only lets zot's Traefik reach zot, and zot reach the internet"
+
+  ingress = [
+    {
+      action           = "allow"
+      source           = "${local.zot_traefik_address}/32"
+      protocol         = "tcp"
+      destination_port = "5000"
+      state            = "enabled"
+    },
+  ]
+
+  egress = [
+    {
+      action      = "drop"
+      destination = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16"
+      state       = "enabled"
+    },
+    {
+      action           = "allow"
+      protocol         = "tcp"
+      destination_port = "443"
+      state            = "enabled"
     },
   ]
 }

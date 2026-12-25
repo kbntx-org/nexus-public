@@ -20,8 +20,8 @@ Add a project to `atlantis.yaml`, with the stack's files and the modules it call
 
 ## Apply from your machine (platform)
 
-The Incus stacks aren't in `atlantis.yaml`, and Atlantis can't apply a Talos upgrade or the
-replacement of its own node. Run `tofu apply` in the stack's folder from the PR branch, with the
+The Incus and registry stacks aren't in `atlantis.yaml`, and Atlantis can't apply a Talos upgrade or
+the replacement of its own node. Run `tofu apply` in the stack's folder from the PR branch, with the
 prerequisites from [Kubernetes](../kubernetes/how-to.md), then merge.
 
 How it works: [OpenTofu design](design.md).

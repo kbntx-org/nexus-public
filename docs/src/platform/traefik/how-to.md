@@ -8,7 +8,7 @@ Traefik routes every request to your app's Service. Declare routes in the chart 
 ## Route traffic to an app
 
 **Internal (WARP only), the default.** Copy
-<a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/zot/templates/ingress.yaml" target="_blank" rel="noopener"><code>zot/templates/ingress.yaml</code></a>:
+<a href="https://github.com/kbntx-org/nexus/blob/main/platform/services/ntfy/templates/ingress.yaml" target="_blank" rel="noopener"><code>ntfy/templates/ingress.yaml</code></a>:
 
 ```yaml
 apiVersion: traefik.io/v1alpha1
@@ -40,7 +40,7 @@ docs site does in
 Either way, add a `Certificate` from the `letsencrypt-dns01` `ClusterIssuer` for the host, behind
 `certificate.enabled` (off locally, where the `*.localhost` certificate is the default), and let the
 `traefik-ingress` namespace in on the container port in the app's network policy (see
-`zot/templates/network-policy.yaml`).
+`ntfy/templates/network-policy.yaml`).
 
 ## Debug a route
 

@@ -3,9 +3,9 @@ data "cloudflare_zero_trust_organization" "this" {
 }
 
 locals {
-  internal_ingress_address = "10.43.216.131"
-  private_network_ranges   = ["10.0.0.0/16", "10.42.0.0/16", "10.43.0.0/16"]
-  ci_identity              = "identity.email == \"non_identity@${data.cloudflare_zero_trust_organization.this.auth_domain}\""
+  registry_address       = "10.0.0.6"
+  private_network_ranges = ["10.0.0.0/16", "10.42.0.0/16", "10.43.0.0/16"]
+  ci_identity            = "identity.email == \"non_identity@${data.cloudflare_zero_trust_organization.this.auth_domain}\""
 }
 
 resource "cloudflare_zero_trust_access_service_token" "ci" {
@@ -34,7 +34,7 @@ resource "cloudflare_zero_trust_gateway_policy" "ci_allow_registry" {
   precedence = 1000
   filters    = ["l4"]
   identity   = local.ci_identity
-  traffic    = "net.dst.ip == ${local.internal_ingress_address} and net.dst.port == 443"
+  traffic    = "net.dst.ip == ${local.registry_address} and net.dst.port == 443"
 }
 
 resource "cloudflare_zero_trust_gateway_policy" "ci_block_private_network" {

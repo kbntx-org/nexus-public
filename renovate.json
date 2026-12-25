@@ -42,6 +42,11 @@
       "automerge": false
     },
     {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["**/*.tofu"],
+      "automerge": false
+    },
+    {
       "matchManagers": ["helmv3"],
       "matchFileNames": ["platform/core/monitoring/Chart.yaml"],
       "groupName": "monitoring sub-charts"
@@ -60,6 +65,19 @@
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "fileMatch": ["\\.tofu$"],
+      "matchStrings": ["image\\s+= \"docker:(?<depName>[^:\"]+):(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["\\.tofu$"],
+      "matchStrings": ["image\\s+= \"ghcr:(?<depName>[^:\"]+):(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "docker",
+      "packageNameTemplate": "ghcr.io/{{{depName}}}"
+    },
     {
       "customType": "regex",
       "fileMatch": ["^\\.github/actions/setup-warp/action\\.yaml$"],
