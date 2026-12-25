@@ -26,19 +26,18 @@ incus console zot-traefik --project nexus --show-log
 
 ## Change its configuration (platform)
 
-Run `tofu apply` in `platform/core/zot/`, with the prerequisites from
-[Kubernetes](../kubernetes/how-to.md). After changing the R2 keys or the Cloudflare token, restart
-the container that uses them:
+Edit `platform/core/zot/`, then plan and apply it with Atlantis (see
+[OpenTofu](../opentofu/how-to.md#change-infrastructure)). After changing the Cloudflare token,
+restart Traefik:
 
 ```sh
-incus restart zot --project nexus
+incus restart zot-traefik --project nexus
 ```
 
 ## Force a garbage collection (platform)
 
-Restart the `zot` container: the first sweep runs at start. Each sweep re-walks the whole bucket, so
-keep `gcInterval` in hours; `gcDelay` must outlast the longest push, since layers upload before the
-manifest.
+Restart the `zot` container: the first sweep runs at start. `gcDelay` must outlast the longest push,
+since layers upload before the manifest.
 
 How it works: [Container registry design](design.md).
 

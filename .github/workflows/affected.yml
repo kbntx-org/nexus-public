@@ -2,6 +2,12 @@ name: Affected
 
 on:
   workflow_call:
+    inputs:
+      full_refresh:
+        description: 'Mark every project with a build-ci target for build and deploy, affected or not'
+        required: false
+        type: boolean
+        default: false
     outputs:
       mode:
         description: 'pr or main, depending on the triggering event'
@@ -151,12 +157,16 @@ jobs:
         shell: bash
         env:
           AFFECTED_BASE: ${{ steps.pr_base.outputs.affected_base || steps.trunk_base.outputs.affected_base }}
+          FULL_REFRESH: ${{ inputs.full_refresh }}
         run: |
           affectedProjects=$(pnpm nx show projects --affected --base "$AFFECTED_BASE" --json | jq -c 'sort')
           lintProjects=$(pnpm nx show projects --affected --base "$AFFECTED_BASE" --with-target lint --json | jq -c 'sort')
           formatCheckProjects=$(pnpm nx show projects --affected --base "$AFFECTED_BASE" --with-target format-check --json | jq -c 'sort')
           testProjects=$(pnpm nx show projects --affected --base "$AFFECTED_BASE" --with-target test --json | jq -c 'sort')
           deployProjects=$(pnpm nx show projects --affected --base "$AFFECTED_BASE" --with-target build-ci --json | jq -c 'sort')
+          if [ "$FULL_REFRESH" = "true" ]; then
+            deployProjects=$(pnpm nx show projects --with-target build-ci --json | jq -c 'sort')
+          fi
           echo "Affected: $affectedProjects"
           echo "Lint projects: $lintProjects"
           echo "Format-check projects: $formatCheckProjects"

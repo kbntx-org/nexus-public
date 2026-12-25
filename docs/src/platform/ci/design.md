@@ -8,8 +8,8 @@ Actions</a>, on GitHub-hosted runners, and only checks, builds and deploys what 
 
 ## How it's set up
 
-`checks.yml` is the single entrypoint for pull requests and pushes to `main`; each called workflow
-branches on the event where behavior differs.
+`checks.yml` is the single entrypoint for pull requests, pushes to `main` and manual runs; each
+called workflow branches on the event where behavior differs.
 
 <div class="nexus-diagram">
 --8<-- "src/assets/diagrams/pipeline.svg"
@@ -24,7 +24,7 @@ branches on the event where behavior differs.
 4. **Checks gate** fails unless every job above succeeded or was skipped. It is the required check,
    so a job skipped because nothing is affected never blocks a merge.
 5. **Deploy** bumps the image tags in `nexus-manifests` (see [Deploys](../deploys/design.md)).
-6. **Pipeline gate**, on `main` only, folds Deploy into Checks gate: it marks a commit as fully
+6. **Pipeline gate**, outside a PR only, folds Deploy into Checks gate: it marks a commit as fully
    shipped.
 
 ## Diff base
@@ -40,6 +40,10 @@ cancelled (their concurrency group includes the commit), so every trunk commit l
 A commit can land without shipping (a flaky job, a failed deploy). Diffing against it would drop
 what never shipped; skipping it widens the next diff to pick that change back up. With no green
 ancestor, every project is affected.
+
+A manual run diffs like a push to `main`, unless `full_refresh` is set: it then builds and deploys
+every image, affected or not. A manual run never becomes a diff base itself: the next push to `main`
+still diffs against the last push that shipped.
 
 ## Decisions and gotchas
 

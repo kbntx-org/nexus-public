@@ -42,6 +42,17 @@ for a stack.
 Nothing to do: the next push to `main` diffs against the last commit that fully shipped, so it
 rebuilds and redeploys what was missed. To ship it now, re-run the failed jobs of that commit.
 
+## Rebuild and redeploy everything (platform)
+
+When the registry has lost its images, build and deploy every one again from the head of a branch:
+
+```sh
+gh workflow run checks.yml --ref main -f full_refresh=true
+```
+
+This deploys to the cluster whatever you pick, merged or not. After refreshing from another branch,
+refresh from `main` to get back: a push only redeploys what it affects.
+
 How it works: [CI design](design.md).
 
 ## References

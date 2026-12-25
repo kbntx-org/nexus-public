@@ -15,16 +15,6 @@
           "keepTags": [{ "mostRecentlyPushedCount": 3 }]
         }
       ]
-    },
-    "dedupe": false,
-    "storageDriver": {
-      "name": "s3",
-      "rootdirectory": "/registry",
-      "region": "eeur",
-      "bucket": "nexus-registry",
-      "regionendpoint": "https://2bde0126da63a3a9c94029d14ea380db.eu.r2.cloudflarestorage.com",
-      "forcepathstyle": true,
-      "secure": true
     }
   },
   "http": {
@@ -52,7 +42,6 @@
     "ui": { "enable": true },
     "sync": {
       "enable": true,
-      "downloadDir": "/tmp/zot-sync",
       "registries": [
         {
           "urls": ["https://index.docker.io"],

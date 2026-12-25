@@ -9,9 +9,9 @@ image.
 
 ## How it's set up
 
-zot is a container on Incus, beside the cluster's VMs, created by OpenTofu. Its images are in an R2
-bucket; a volume keeps only their metadata. Its own small Traefik, a second container, serves it
-over HTTPS with a Let's Encrypt certificate. zot's configuration is one JSON file, see its
+zot is a container on Incus, beside the cluster's VMs, created by OpenTofu. Its images are on an
+Incus volume. Its own small Traefik, a second container, serves it over HTTPS with a Let's Encrypt
+certificate. zot's configuration is one JSON file, see its
 <a href="https://zotregistry.dev/latest/admin-guide/admin-configuration/" target="_blank" rel="noopener">configuration
 reference</a>.
 
@@ -30,24 +30,25 @@ reference</a>.
   out of the private network. The ACL is in the `incus/management` stack, since it lives outside the
   cluster's Incus project.
 - **OpenTofu creates its DNS record, not external-dns**, so the name resolves without the cluster.
-- **A new image tag or configuration recreates the container**; the volumes stay. A changed
-  credential in its environment only applies after a restart.
+- **A new image tag or configuration recreates the container**; the volumes stay.
 - **Its logs aren't in Grafana**, which only collects from the cluster: read them with Incus.
 - **zot over Harbor**: one binary with a UI, search and garbage collection, instead of a Postgres,
   Redis and Trivy stack to run.
 - **Reachable over WARP only.** Through the public tunnel, Cloudflare would reject layers over 100
   MB, each sent as a single request.
-- **Uploads are throttled to protect the home line.** zot writes each layer to R2 as it receives it,
-  and the NUC's line uploads at about 110 Mbit/s, so zot's egress is capped at 25 Mbit/s on its
-  network interface. The cap also slows nodes pulling from zot. A large layer then takes minutes,
-  past the 60 seconds zot and Traefik allow by default: zot's read and write timeouts and Traefik's
-  read timeout are 15 minutes.
+- **Images are on a local volume, not in R2.** With R2, zot uploads each layer over the home line
+  while it receives it, so every push waits for that upload.
+- **The images have no backup.** CI can rebuild ours from `main`, and the cache fills itself again.
+  Losing the disk means a [full refresh](../ci/how-to.md#rebuild-and-redeploy-everything-platform)
+  before the apps can start. OpenTofu refuses to destroy the volume.
+- **The volume has a size limit**, so a full registry can't take the disk space of the cluster's
+  VMs. Pushes fail once it is full.
+- **Requests can take 15 minutes**, not the 60 seconds zot and Traefik allow by default: a large
+  layer can take longer to push, and the first pull of an upstream image waits while zot downloads
+  it.
 - **Every request needs credentials** (htpasswd, no anonymous policy).
 - **Retention:** cached upstream tags pulled within 48 hours, and the latest three tags of every
-  other image. zot applies the first policy that matches, so the `**` one stays last. The metadata
-  volume keeps the pull times; without it, every cached tag gets another 48 hours.
-- **A start takes longer as images accumulate**: zot reads every image's metadata from R2 before it
-  opens its port.
+  other image. zot applies the first policy that matches, so the `**` one stays last.
 - **The cache pulls anonymously**, so it is rate limited like any anonymous pull.
 
 ## References

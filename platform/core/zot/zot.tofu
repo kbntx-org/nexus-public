@@ -24,10 +24,18 @@ resource "incus_storage_volume" "zot_config" {
   }
 }
 
-resource "incus_storage_volume" "zot_metadata" {
-  name    = "zot-metadata"
+resource "incus_storage_volume" "zot_images" {
+  name    = "zot-images"
   project = local.incus_project
   pool    = local.incus_pool
+
+  config = {
+    size = "25GiB"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "incus_instance" "zot" {
@@ -37,11 +45,9 @@ resource "incus_instance" "zot" {
   profiles = []
 
   config = {
-    "boot.autorestart"                  = "true"
-    "boot.autostart"                    = "true"
-    "environment.AWS_ACCESS_KEY_ID"     = var.zot_s3_access_key_id
-    "environment.AWS_SECRET_ACCESS_KEY" = var.zot_s3_secret_access_key
-    "limits.memory"                     = "2GiB"
+    "boot.autorestart" = "true"
+    "boot.autostart"   = "true"
+    "limits.memory"    = "2GiB"
   }
 
   device {
@@ -67,13 +73,13 @@ resource "incus_instance" "zot" {
   }
 
   device {
-    name = "metadata"
+    name = "images"
     type = "disk"
 
     properties = {
       path   = "/var/lib/registry"
       pool   = local.incus_pool
-      source = incus_storage_volume.zot_metadata.name
+      source = incus_storage_volume.zot_images.name
     }
   }
 
@@ -84,7 +90,6 @@ resource "incus_instance" "zot" {
     properties = {
       network         = local.incus_network
       "ipv4.address"  = local.zot_address
-      "limits.egress" = "25Mbit"
       "security.acls" = "zot"
     }
   }

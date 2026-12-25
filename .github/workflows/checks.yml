@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      full_refresh:
+        description: 'Build and deploy every image, affected or not'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'push' && format('-{0}', github.sha) || '' }}
@@ -19,6 +26,8 @@ jobs:
       actions: read
     uses: ./.github/workflows/affected.yml
     secrets: inherit
+    with:
+      full_refresh: ${{ inputs.full_refresh || false }}
 
   lint-and-format:
     name: Lint & Format (${{ github.event_name == 'pull_request' && 'PR' || 'Trunk' }})
@@ -105,7 +114,7 @@ jobs:
       image_tag: ${{ github.event_name == 'pull_request' && format('pr-{0}-commit-{1}', github.event.pull_request.number, github.event.pull_request.head.sha) || format('trunk-{0}', github.sha) }}
       deploy_targets: ${{ needs.affected.outputs.deployTargets }}
       branch: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
-      queue_max: ${{ github.event_name == 'push' }}
+      queue_max: ${{ github.event_name != 'pull_request' }}
 
   pipeline-gate:
     name: Pipeline gate (Trunk)

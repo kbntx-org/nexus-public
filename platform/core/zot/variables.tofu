@@ -16,18 +16,6 @@ variable "incus_acme_cloudflare_api_token" {
   sensitive   = true
 }
 
-variable "zot_s3_access_key_id" {
-  description = "Access key ID of the registry's R2 bucket"
-  type        = string
-  sensitive   = true
-}
-
-variable "zot_s3_secret_access_key" {
-  description = "Secret access key of the registry's R2 bucket"
-  type        = string
-  sensitive   = true
-}
-
 variable "zot_ci_password_hash" {
   description = "Bcrypt hash of the password CI pushes images with"
   type        = string

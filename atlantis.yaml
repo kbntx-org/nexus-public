@@ -18,3 +18,9 @@ projects:
     autoplan:
       when_modified:
         - '**/*'
+
+  - name: zot
+    dir: platform/core/zot
+    autoplan:
+      when_modified:
+        - '**/*'
