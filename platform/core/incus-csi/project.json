@@ -19,14 +19,14 @@
       "executor": "nx:run-commands",
       "options": {
         "cwd": "platform/core/incus-csi",
-        "command": "golangci-lint run --config ../../../.golangci.yml ./... && (cd test/sanity && golangci-lint run --config ../../../../../.golangci.yml ./...)"
+        "command": "golangci-lint run --config ../../../.golangci.yml ./... && (cd test/sanity && golangci-lint run --config ../../../../../.golangci.yml ./...) && (cd test/e2e && golangci-lint run --config ../../../../../.golangci.yml ./...)"
       }
     },
     "format-check": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "platform/core/incus-csi",
-        "command": "golangci-lint fmt --config ../../../.golangci.yml --diff ./... && (cd test/sanity && golangci-lint fmt --config ../../../../../.golangci.yml --diff ./...)"
+        "command": "golangci-lint fmt --config ../../../.golangci.yml --diff ./... && (cd test/sanity && golangci-lint fmt --config ../../../../../.golangci.yml --diff ./...) && (cd test/e2e && golangci-lint fmt --config ../../../../../.golangci.yml --diff ./...)"
       }
     },
     "test": {
@@ -34,6 +34,22 @@
       "options": {
         "cwd": "platform/core/incus-csi",
         "command": "go test ./... && cd test/sanity && go test ./..."
+      }
+    },
+    "e2e": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "platform/core/incus-csi",
+        "command": "test/bootstrap-test-infrastructure.sh run go -C test/e2e tool ginkgo --procs=5 -v"
+      }
+    },
+    "e2e-kubernetes": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "platform/core/incus-csi",
+        "command": "test/bootstrap-test-infrastructure.sh run test/e2e-kubernetes/run.sh"
       }
     },
     "build-ci": {

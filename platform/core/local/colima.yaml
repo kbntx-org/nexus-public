@@ -1,6 +1,7 @@
 runtime: docker
 vmType: vz
 rosetta: true
+nestedVirtualization: true
 
 cpu: 16
 memory: 32

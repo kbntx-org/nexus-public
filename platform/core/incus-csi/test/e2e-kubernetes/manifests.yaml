@@ -1,0 +1,19 @@
+ShortName: incus
+StorageClass:
+  FromExistingClassName: incus
+DriverInfo:
+  Name: incus.csi.kbntx.com
+  SupportedSizeRange:
+    Min: 1Gi
+  SupportedFsType:
+    ext4: {}
+  Capabilities:
+    persistence: true
+    fsGroup: true
+    exec: true
+    multipods: true
+    controllerExpansion: true
+    nodeExpansion: true
+    onlineExpansion: true
+    volumeStats: true
+    readWriteOncePod: true

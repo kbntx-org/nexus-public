@@ -42,6 +42,16 @@ linux-x64 = { asset_pattern = "bin.linux.incus.x86_64" }
 macos-arm64 = { asset_pattern = "bin.macos.incus.aarch64" }
 macos-x64 = { asset_pattern = "bin.macos.incus.x86_64" }
 
+[bootstrap.apt.sources.zabbly-incus]
+uris = "https://pkgs.zabbly.com/incus/stable"
+key = "https://pkgs.zabbly.com/key.asc"
+fingerprint = "4EFC 5906 96CB 15B8 7C73 A3AD 82CC 8797 C838 DCFD"
+
+[bootstrap.packages]
+"apt:incus" = "1:7.8-ubuntu24.04-202612181757"
+"apt:gdisk" = "latest"
+"apt:zfsutils-linux" = "latest"
+
 [tasks."lock:update"]
 run = "mise lock && mise install"
 
