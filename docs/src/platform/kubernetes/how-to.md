@@ -2,8 +2,9 @@
 title: Kubernetes
 ---
 
-Platform work only, with WARP on. The stacks run from your machine with an Incus remote named `nuc`,
-the R2 state credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) and the stack's `TF_VAR_*`.
+Platform work only, with WARP on. For volumes, see [Incus CSI](../incus-csi/how-to.md). The stacks
+run from your machine with an Incus remote named `nuc`, the R2 state credentials
+(`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) and the stack's `TF_VAR_*`.
 
 ## Get the kubeconfig and talosconfig
 
@@ -39,7 +40,7 @@ Add an entry to `worker_nodes` in `worker-nodes.tofu`, or replace one, then `tof
 tofu apply -replace='incus_instance.worker["<worker-name>"]'
 ```
 
-A replaced worker loses its volumes:
+A replaced worker loses its `local-path` volumes:
 [restore its databases](../postgres/restore-a-backup.md#replace-the-cluster). Not yet exercised.
 
 How it works: [Kubernetes design](design.md).

@@ -19,6 +19,43 @@ spec:
           memory: 4Gi
 ```
 
+## Use a fast disk
+
+A normal volume reaches the VM over virtiofs, which is slow with many small files. To give the pod
+the disk itself, add this to the claim:
+
+```yaml
+spec:
+  storageClassName: incus
+  accessModes: [ReadWriteOncePod]
+  volumeMode: Block
+```
+
+Attach it with `volumeDevices` to a `privileged` container:
+
+```yaml
+volumeDevices:
+  - name: data
+    devicePath: /dev/data
+```
+
+The container formats the disk only when `blkid` says it is blank, then mounts it:
+
+```sh
+set -eu
+status=0
+blkid -p /dev/data || status=$?
+case "$status" in
+  0) ;;
+  2) mkfs.ext4 /dev/data ;;
+  *) exit "$status" ;;
+esac
+mkdir -p /data
+mount /dev/data /data
+```
+
+After growing the claim, restart the pod and run `resize2fs /dev/data`.
+
 ## Upgrade Kata (platform)
 
 Talos picks the Kata version, so

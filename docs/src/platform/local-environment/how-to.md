@@ -82,6 +82,16 @@ For production, with WARP on:
 2.  Copy `env.example.yaml` to `env.yaml` and set `grafana.prod.url` and
     `grafana.prod.serviceAccountToken`.
 
+## Known issues with Colima
+
+- **Nested VMs (QEMU, Incus) hang at 100% CPU**: a macOS bug, fixed in macOS 27.2. See
+  <a href="https://github.com/bradfitz/pve-on-macos-nested-virt-fix" target="_blank" rel="noopener">the
+  details and a workaround</a>.
+- **Nested VMs are very slow**: back their memory with huge pages (`limits.memory.hugepages` in
+  Incus). See
+  <a href="https://github.com/logical-minds-foundry/mq-resiliency-lab-for-linux/issues/1240" target="_blank" rel="noopener">the
+  measurements</a>.
+
 How it works: [Local environment design](design.md).
 
 ## References

@@ -12,6 +12,7 @@ nav:
       - renovate
   - Compute:
       - kubernetes
+      - incus-csi
       - cilium
       - kata
       - sysbox

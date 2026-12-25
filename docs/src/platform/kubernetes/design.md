@@ -31,7 +31,9 @@ bill.
   and no Pod Security admission, so charts need no Pod Security labels.
 - **Changes apply in place**: the VM's image and cloud-init are read on first boot only; the Talos
   API applies later config and upgrades. Upgrades don't drain, since there is nowhere to drain to.
-- **Volumes are local** (`local-path`, the default class), so a replaced worker loses them.
+- **`local-path` volumes, the default, live on the worker's own disk**, so a replaced worker loses
+  them. The `incus` class gives each volume its own [Incus disk](../incus-csi/design.md), which
+  outlives the worker. Both sit on the NUC's one SSD, so neither replaces a backup.
 - **Incus cuts a VM's power 30 seconds into a NUC shutdown**, and workers need up to 5 minutes for
   databases to stop cleanly: stop the VMs first.
 - **Atlantis runs on the cluster it changes**: it can add or resize a node, but upgrading Talos,
