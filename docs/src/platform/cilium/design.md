@@ -31,9 +31,9 @@ which controls the whole host, except in the namespaces listed in `incusApi.allo
 ## Decisions and gotchas
 
 - **`CiliumNetworkPolicy`, not the standard `NetworkPolicy`.** A standard policy can only match the
-  API server or the kubelet by port, since they listen on node IPs. Standard policies were kept only
-  while kind and Sysbox couldn't run Cilium. The cost is a Cilium CRD in every chart, which the
-  Cilium operator creates once it runs: a rebuild waits for it before installing ArgoCD.
+  API server or the kubelet by port, since they listen on node IPs. The cost is a Cilium CRD in
+  every chart, which the Cilium operator creates once it runs: a rebuild waits for it before
+  installing ArgoCD.
 - **Host-network peers are entities.** `kube-apiserver` is the API server, `host` and `remote-node`
   the nodes (kubelet and Hubble metrics), `cluster` every pod and node (Traefik's internal
   entrypoint). Webhooks also accept `host` and `remote-node`: in tunnel mode a call from the API

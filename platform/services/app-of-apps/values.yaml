@@ -80,10 +80,6 @@ argocd-apps:
                     - path: '**/argo.yaml'
                     - path: apps/**/argo.yaml
                       exclude: true
-                    # Not supported on Talos. Delete Sysbox once CI can push images again: removing the Nx
-                    # project rebuilds every image.
-                    - path: platform/core/sysbox/deploy/argo.yaml
-                      exclude: true
               - list:
                   elementsYaml: '{{ toJson .environments }}'
           selector:

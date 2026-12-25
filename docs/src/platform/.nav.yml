@@ -15,7 +15,6 @@ nav:
       - incus-csi
       - cilium
       - kata
-      - sysbox
   - Network & access:
       - cloudflare
       - traefik

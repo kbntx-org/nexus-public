@@ -25,9 +25,6 @@ docker:
   default-address-pools:
     - base: 10.200.0.0/16
       size: 24
-  runtimes:
-    sysbox-runc:
-      path: /usr/bin/sysbox-runc
   builder:
     gc:
       enabled: true
@@ -60,16 +57,3 @@ provision:
       dpkg -s linux-image-virtual-hwe-24.04 >/dev/null 2>&1 && exit 0
       DEBIAN_FRONTEND=noninteractive apt-get update
       DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends linux-image-virtual-hwe-24.04
-  - mode: after-boot
-    script: |
-      #!/bin/sh
-      set -eu
-      command -v sysbox-runc >/dev/null 2>&1 && exit 0
-      # renovate: datasource=github-releases depName=nestybox/sysbox
-      VERSION=0.7.2
-      ARCH=$(dpkg --print-architecture)
-      sudo DEBIAN_FRONTEND=noninteractive apt-get update
-      sudo DEBIAN_FRONTEND=noninteractive apt-get install -y jq wget
-      wget -qO /tmp/sysbox.deb "https://downloads.nestybox.com/sysbox/releases/v${VERSION}/sysbox-ce_${VERSION}-0.linux_${ARCH}.deb"
-      sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/sysbox.deb
-      sudo systemctl restart docker || true

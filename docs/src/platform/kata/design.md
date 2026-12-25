@@ -3,8 +3,7 @@ title: Kata design
 ---
 
 <a href="https://katacontainers.io/" target="_blank" rel="noopener">Kata Containers</a> runs a pod
-in its own small VM, so it can be `privileged` without getting root on the node. It is meant to
-replace [Sysbox](../sysbox/design.md), which doesn't support Talos.
+in its own small VM, so it can be `privileged` without getting root on the node.
 
 ## How it's set up
 
