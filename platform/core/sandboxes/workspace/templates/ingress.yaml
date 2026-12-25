@@ -15,6 +15,8 @@ spec:
           port: 80
     - match: Host(`{{ .Values.t3IngressHost }}`)
       kind: Rule
+      middlewares:
+        - name: t3-forwarded-proto
       services:
         - name: workspace
           port: 3773
