@@ -6,8 +6,16 @@ certificate:
 
 zot:
   replicaCount: 1
-  strategy:
-    type: Recreate
+
+  persistence: true
+  pvc:
+    storageClassName: incus
+    storage: 1Gi
+
+  startupProbe:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    failureThreshold: 60
 
   podAnnotations:
     kubernetes.io/egress-bandwidth: 25M

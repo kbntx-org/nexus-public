@@ -8,8 +8,8 @@ cluster pulls.
 
 ## How it's set up
 
-zot runs as one pod with its storage in an R2 bucket, so the pod holds no image data. Its whole
-configuration is one `config.json` in `values.yaml`, see zot's
+zot runs as one pod with its images in an R2 bucket and its metadata (tags, push and pull times) on
+a small `incus` volume. Its whole configuration is one `config.json` in `values.yaml`, see zot's
 <a href="https://zotregistry.dev/latest/admin-guide/admin-configuration/" target="_blank" rel="noopener">configuration
 reference</a>.
 
@@ -33,7 +33,12 @@ reference</a>.
   auth.
 - **Retention:** the latest three tags of each built image, and cached upstream tags pulled within
   48 hours. A new built image must be added to the first policy by name, or zot keeps all its tags.
-  With no pull statistics (after a restart) zot deletes nothing.
+  Pull statistics are on the metadata volume.
+- **The metadata is on a volume to keep starts short.** zot opens its port only after checking its
+  metadata against the bucket, and without any it reads every image from R2. That still happens on a
+  new volume, so the startup probe allows 10 minutes.
+- **The volume depends on zot**: the [Incus CSI](../incus-csi/design.md) driver's image is pulled
+  from zot. If both are down, the driver can't start and zot can't mount its volume.
 - **The cache pulls anonymously**, so it is rate limited like any anonymous pull.
 
 ## References
