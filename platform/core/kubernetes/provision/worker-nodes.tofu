@@ -96,7 +96,7 @@ resource "incus_instance" "worker" {
   }
 
   lifecycle {
-    ignore_changes = [image, config["cloud-init.user-data"]]
+    ignore_changes = [image, config["cloud-init.user-data"], device]
   }
 }
 

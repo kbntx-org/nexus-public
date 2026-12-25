@@ -1,0 +1,46 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: incus-csi-controller
+spec:
+  endpointSelector:
+    matchLabels:
+      app: incus-csi-controller
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toCIDR:
+        - {{ .Values.incus.address }}/32
+      toPorts:
+        - ports:
+            - port: {{ .Values.incus.port | quote }}
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: incus-csi-node
+spec:
+  endpointSelector:
+    matchLabels:
+      app: incus-csi-node
+  ingress:
+    - {}
+  egress:
+    - {}
+{{- end }}

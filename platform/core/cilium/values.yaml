@@ -13,6 +13,7 @@ incusApi:
   port: 8443
   allowedNamespaces:
     - atlantis
+    - incus-csi
 
 cilium:
   kubeProxyReplacement: true

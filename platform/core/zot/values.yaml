@@ -46,6 +46,7 @@ zot:
                 "repositories": [
                   "cloudflare-controller",
                   "documentation",
+                  "incus-csi",
                   "kiln",
                   "workspace"
                 ],

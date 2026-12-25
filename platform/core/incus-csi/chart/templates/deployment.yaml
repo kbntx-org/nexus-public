@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incus-csi-controller
+  labels:
+    app: incus-csi-controller
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: incus-csi-controller
+  template:
+    metadata:
+      labels:
+        app: incus-csi-controller
+    spec:
+      serviceAccountName: incus-csi-controller
+      priorityClassName: system-cluster-critical
+      volumes:
+        - name: socket
+          emptyDir: {}
+      containers:
+        - name: incus-csi
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: Always
+          env:
+            - name: MODE
+              value: controller
+            - name: INCUS_URL
+              value: {{ .Values.incus.url }}
+            - name: INCUS_PROJECT
+              value: {{ .Values.incus.project }}
+            - name: INCUS_POOL
+              value: {{ .Values.incus.pool }}
+            - name: INCUS_CLIENT_CERTIFICATE
+              valueFrom:
+                secretKeyRef:
+                  name: incus-csi-secret
+                  key: clientCertificate
+            - name: INCUS_CLIENT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: incus-csi-secret
+                  key: clientKey
+          volumeMounts:
+            - name: socket
+              mountPath: /csi
+        {{- range $name := list "provisioner" "attacher" "resizer" }}
+        {{- $sidecar := index $.Values.sidecars $name }}
+        - name: {{ $name }}
+          image: {{ $sidecar.repository }}:{{ $sidecar.tag }}
+          args:
+            - --csi-address=/csi/csi.sock
+            - --timeout=60s
+            {{- if eq $name "provisioner" }}
+            - --default-fstype=ext4
+            {{- end }}
+          volumeMounts:
+            - name: socket
+              mountPath: /csi
+        {{- end }}
