@@ -6,11 +6,8 @@ certificate:
 
 zot:
   replicaCount: 1
-
-  persistence: true
-  pvc:
-    storageClassName: incus
-    storage: 1Gi
+  strategy:
+    type: Recreate
 
   startupProbe:
     initialDelaySeconds: 5
@@ -51,18 +48,12 @@ zot:
           "retention": {
             "policies": [
               {
-                "repositories": [
-                  "cloudflare-controller",
-                  "documentation",
-                  "incus-csi",
-                  "kiln",
-                  "sandbox"
-                ],
-                "keepTags": [{ "mostRecentlyPushedCount": 3 }]
-              },
-              {
                 "repositories": ["dockerhub/**", "ghcr/**"],
                 "keepTags": [{ "patterns": [".*"], "pulledWithin": "48h" }]
+              },
+              {
+                "repositories": ["**"],
+                "keepTags": [{ "mostRecentlyPushedCount": 3 }]
               }
             ]
           },

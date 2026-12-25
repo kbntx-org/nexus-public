@@ -8,8 +8,8 @@ cluster pulls.
 
 ## How it's set up
 
-zot runs as one pod with its images in an R2 bucket and its metadata (tags, push and pull times) on
-a small `incus` volume. Its whole configuration is one `config.json` in `values.yaml`, see zot's
+zot runs as one pod with its storage in an R2 bucket, so the pod holds no image data. Its whole
+configuration is one `config.json` in `values.yaml`, see zot's
 <a href="https://zotregistry.dev/latest/admin-guide/admin-configuration/" target="_blank" rel="noopener">configuration
 reference</a>.
 
@@ -31,14 +31,13 @@ reference</a>.
   the read timeout on its IngressRoute are 15 minutes.
 - **Every request needs credentials** (htpasswd, no anonymous policy); only the health probes skip
   auth.
-- **Retention:** the latest three tags of each built image, and cached upstream tags pulled within
-  48 hours. A new built image must be added to the first policy by name, or zot keeps all its tags.
-  Pull statistics are on the metadata volume.
-- **The metadata is on a volume to keep starts short.** zot opens its port only after checking its
-  metadata against the bucket, and without any it reads every image from R2. That still happens on a
-  new volume, so the startup probe allows 10 minutes.
-- **The volume depends on zot**: the [Incus CSI](../incus-csi/design.md) driver's image is pulled
-  from zot. If both are down, the driver can't start and zot can't mount its volume.
+- **Retention:** cached upstream tags pulled within 48 hours, and the latest three tags of every
+  other image. zot applies the first policy that matches, so the `**` one stays last. A restart
+  loses the pull times and gives every cached tag another 48 hours.
+- **A start takes longer as images accumulate**: zot reads every image's metadata from R2 before it
+  opens its port, so the startup probe allows 10 minutes.
+- **No volume for that metadata**: the [Incus CSI](../incus-csi/design.md) driver's image is pulled
+  from zot, so each would need the other to start.
 - **The cache pulls anonymously**, so it is rate limited like any anonymous pull.
 
 ## References

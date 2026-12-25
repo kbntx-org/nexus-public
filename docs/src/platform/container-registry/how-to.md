@@ -13,10 +13,7 @@ host: `docker.io/owner/image` becomes `registry.example.com/dockerhub/owner/imag
 
 ## Add a new built image
 
-Name the image in the project's `build-ci` command, then add its repository to the first retention
-policy in
-<a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/zot/values.yaml" target="_blank" rel="noopener"><code>values.yaml</code></a>,
-or every tag it ever had stays in the bucket.
+Name the image in the project's `build-ci` command. zot keeps its latest three tags.
 
 ## Force a garbage collection (platform)
 
