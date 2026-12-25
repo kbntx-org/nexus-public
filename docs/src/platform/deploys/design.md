@@ -13,7 +13,8 @@ log.
 1. **Build** tags each image `trunk-<sha>` on `main`, `pr-<number>-commit-<sha>` on a PR.
 2. **Deploy** (`deploy.yml`, one job) clones `nexus-manifests`, bumps `image.tag` in the file each
    target's `argo.yaml` names in `manifestsValues`, and pushes one commit per run. A target without
-   `manifestsValues`, such as a base image, is built but not deployed.
+   `manifestsValues`, such as a base image, is built but not deployed. An image that several charts
+   share names its values file and tag path in its `project.json` instead, under `metadata.deploy`.
 3. **ArgoCD** picks up the new commit on its next poll, within a few minutes.
 
 A `nexus-ci` GitHub App mints a short-lived token for that push, the only write CI makes to

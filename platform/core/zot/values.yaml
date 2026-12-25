@@ -48,7 +48,7 @@ zot:
                   "documentation",
                   "incus-csi",
                   "kiln",
-                  "workspace"
+                  "sandbox"
                 ],
                 "keepTags": [{ "mostRecentlyPushedCount": 3 }]
               },

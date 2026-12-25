@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../../.yaml-schemas/argo.schema.json
+app: workspace
+environments:
+  - env: prod
+manifestsValues: sandboxes/image/values.yaml
+autoSync: false

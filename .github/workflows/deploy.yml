@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       image_tag:
-        description: 'Image tag (SHA) to write into image.tag for each target'
+        description: 'Image tag (SHA) to write into the values file of each target'
         required: true
         type: string
       deploy_targets:
@@ -94,12 +94,19 @@ jobs:
             };
             const nxProject = (name) =>
               JSON.parse(run('pnpm', ['nx', 'show', 'project', name, '--json']));
-            const manifestsValuesPaths = (name) =>
-              run('git', ['ls-files', '--', `:(glob)${nxProject(name).root}/**/argo.yaml`])
+            const valuesToBump = (name) => {
+              const { root, metadata } = nxProject(name);
+              if (metadata?.deploy) {
+                const { manifestsValues, imageTagPath } = metadata.deploy;
+                return [{ valuesPath: manifestsValues, imageTagPath }];
+              }
+              return run('git', ['ls-files', '--', `:(glob)${root}/**/argo.yaml`])
                 .split('\n')
                 .filter(Boolean)
                 .map((argoFile) => run('yq', ['.manifestsValues // ""', argoFile]))
-                .filter(Boolean);
+                .filter(Boolean)
+                .map((valuesPath) => ({ valuesPath, imageTagPath: 'image.tag' }));
+            };
 
             const tag = process.env.TAG;
             const deployTargets = JSON.parse(process.env.DEPLOY_TARGETS);
@@ -109,19 +116,16 @@ jobs:
 
             const bumped = [];
             for (const project of deployTargets) {
-              const valuesPaths = manifestsValuesPaths(project);
-              if (valuesPaths.length === 0) {
-                core.info(`Skipping ${project} (no argo.yaml with manifestsValues)`);
+              const valuesFiles = valuesToBump(project);
+              if (valuesFiles.length === 0) {
+                core.info(`Skipping ${project} (no manifestsValues)`);
                 continue;
               }
-              for (const valuesPath of valuesPaths) {
+              for (const { valuesPath, imageTagPath } of valuesFiles) {
                 const file = path.join(manifestsDir, valuesPath);
                 fs.mkdirSync(path.dirname(file), { recursive: true });
-                if (!fs.existsSync(file)) {
-                  fs.writeFileSync(file, `image:\n  tag: ${tag}\n`);
-                } else {
-                  run('yq', ['-i', '.image.tag = strenv(TAG)', file], { env: process.env });
-                }
+                if (!fs.existsSync(file)) fs.writeFileSync(file, '');
+                run('yq', ['-i', `.${imageTagPath} = strenv(TAG)`, file], { env: process.env });
                 bumped.push({ project, valuesPath });
               }
             }

@@ -1,5 +1,5 @@
-image:
-  repository: registry.kbntx.com/workspace
+sandboxImage:
+  repository: registry.kbntx.com/sandbox
   tag: latest
 
 ingressHost: workspace.kbntx.com

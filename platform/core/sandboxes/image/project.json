@@ -1,0 +1,24 @@
+{
+  "name": "sandbox-image",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "platform/core/sandboxes/image",
+  "tags": [],
+  "metadata": {
+    "deploy": {
+      "manifestsValues": "sandboxes/image/values.yaml",
+      "imageTagPath": "sandboxImage.tag"
+    }
+  },
+  "namedInputs": {
+    "toolchain": ["miseToolchain"]
+  },
+  "targets": {
+    "build-ci": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tools/docker-build-and-push.sh platform/core/sandboxes/image/Dockerfile platform/core/sandboxes/image --tag registry.kbntx.com/sandbox:$IMAGE_TAG --build-arg DOCKER_VERSION=$(mise current docker-cli) --build-arg MISE_VERSION=$(yq -p toml '.min_version' mise.toml)"
+      }
+    }
+  }
+}

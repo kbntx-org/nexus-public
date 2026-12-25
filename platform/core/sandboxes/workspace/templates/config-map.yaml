@@ -3,5 +3,4 @@ kind: ConfigMap
 metadata:
   name: workspace-bootstrap
 data:
-  bootstrap.sh: |
-{{ .Files.Get "files/bootstrap.sh" | indent 4 }}
+  {{- (.Files.Glob "files/*").AsConfig | nindent 2 }}

@@ -15,23 +15,13 @@ spec:
       labels:
         app: workspace
       annotations:
-        checksum/bootstrap: {{ .Files.Get "files/bootstrap.sh" | sha256sum }}
+        checksum/bootstrap: {{ (.Files.Glob "files/*").AsConfig | sha256sum }}
     spec:
-      runtimeClassName: sysbox-runc
-      hostUsers: false
+      runtimeClassName: kata-ebpf
       automountServiceAccountToken: false
-      nodeSelector:
-        node-type: workspace
-      tolerations:
-        - key: dedicated
-          operator: Equal
-          value: workspace
-          effect: NoSchedule
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
-        fsGroup: 1000
-        fsGroupChangePolicy: OnRootMismatch
       volumes:
         - name: bootstrap
           configMap:
@@ -39,14 +29,18 @@ spec:
             defaultMode: 0555
       containers:
         - name: workspace
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          args:
+          image: "{{ .Values.sandboxImage.repository }}:{{ .Values.sandboxImage.tag }}"
+          command:
             - /bootstrap/bootstrap.sh
+          securityContext:
+            privileged: true
           env:
             - name: CHECKOUT_PATH
               value: /home/workspace/nexus
             - name: MISE_GLOBAL_CONFIG_FILE
               value: $(CHECKOUT_PATH)/mise.toml
+            - name: MISE_ENV
+              value: workspace
             - name: PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -61,20 +55,16 @@ spec:
             - name: t3
               containerPort: 3773
           resources:
-            requests:
-              cpu: "1"
-              memory: 2Gi
             limits:
-              memory: 6Gi
+              cpu: "4"
+              memory: 12Gi
           volumeMounts:
             - name: bootstrap
               mountPath: /bootstrap
               readOnly: true
-            - name: home
-              mountPath: /home/workspace
-            - name: home
-              mountPath: /var/lib/docker
-              subPath: docker
+          volumeDevices:
+            - name: disk
+              devicePath: /dev/workspace
           startupProbe:
             httpGet:
               path: /healthz
@@ -91,11 +81,12 @@ spec:
     whenDeleted: Delete
   volumeClaimTemplates:
     - metadata:
-        name: home
+        name: disk
       spec:
         accessModes:
-          - ReadWriteOnce
-        storageClassName: hcloud-volumes
+          - ReadWriteOncePod
+        storageClassName: incus
+        volumeMode: Block
         resources:
           requests:
             storage: 100Gi

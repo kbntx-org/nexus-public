@@ -27,7 +27,10 @@ the diff.
 3. If its image bundles another project, list that project in `implicitDependencies`.
 4. Add an `argo.yaml` with `manifestsValues` next to its chart, under the project's root (the deploy
    job looks nowhere else), or CI builds the image but deploys nothing (see
-   [Add an app](../argocd/how-to.md#add-an-app)).
+   [Add an app](../argocd/how-to.md#add-an-app)). If several charts share the image, set
+   `metadata.deploy` in its `project.json` instead (copy
+   <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/sandboxes/image/project.json" target="_blank" rel="noopener"><code>sandboxes/image/project.json</code></a>)
+   and point each chart's `manifestsValues` at the same file.
 
 ## Run CI on a draft PR
 

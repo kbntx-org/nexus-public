@@ -10,9 +10,9 @@ container root on the host.
 ## How it's set up
 
 ArgoCD deploys an installer DaemonSet on nodes labeled `sysbox-install=yes`. It registers a
-`sysbox-runc` `RuntimeClass` that pods opt into with `runtimeClassName`. Only the tainted
-`workspace` node carries the label, so no production node changes runtime. The Talos cluster has no
-such node yet, and the `ApplicationSet` skips the installer.
+`sysbox-runc` `RuntimeClass` that pods opt into with `runtimeClassName`. No node of the Talos
+cluster carries the label, and the `ApplicationSet` skips the installer: pods there use
+[Kata](../kata/design.md) instead.
 
 ## Decisions and gotchas
 
