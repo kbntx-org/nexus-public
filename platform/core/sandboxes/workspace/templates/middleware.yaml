@@ -1,0 +1,10 @@
+# Traefik sends wss on WebSocket upgrades, which T3 Code rejects as insecure. Remove once fixed:
+# https://github.com/pingdotgg/t3code/issues/40725
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: t3-forwarded-proto
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https
