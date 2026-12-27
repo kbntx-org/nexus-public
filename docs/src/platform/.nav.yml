@@ -25,5 +25,7 @@ nav:
   - Observability:
       - grafana
       - ntfy
+  - AI:
+      - ai-gateway
   - Infrastructure as code:
       - opentofu

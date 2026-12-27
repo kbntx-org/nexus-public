@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "argo.yaml",
-  "description": "Deploys the Helm chart in this directory: an ApplicationSet generates one ArgoCD Application per environment listed here, in the product project under apps/ and in the platform project anywhere else.",
+  "description": "Deploys the Helm chart or Kustomization in this directory: an ApplicationSet generates one ArgoCD Application per environment listed here, in the product project under apps/ and in the platform project anywhere else.",
   "type": "object",
   "required": ["app", "environments"],
   "additionalProperties": false,

@@ -1,0 +1,23 @@
+ingressHost: agentgateway.kbntx.com
+internalIngressTarget: internal.kbntx.com
+
+certificate:
+  enabled: true
+
+ui:
+  enabled: false
+
+agentgateway:
+  rbac:
+    gatewayNamespaces:
+      - agentgateway
+  istio:
+    enabled: false
+  monitoring:
+    enabled: true
+    serviceMonitor:
+      enabled: false
+      interval: 60s
+
+networkPolicy:
+  enabled: true

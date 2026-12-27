@@ -6,7 +6,7 @@ update_settings(max_parallel_updates=6)
 default_registry(REGISTRY_REF)
 
 CORE_RESOURCES = ['cilium', 'vault', 'external-secrets', 'traefik', 'metrics-server-repo', 'metrics-server', 'cloudnative-pg', 'rustfs', 'watch-ingresses', 'headlamp']
-OPTIONAL_RESOURCES = ['monitoring']
+OPTIONAL_RESOURCES = ['monitoring', 'agentgateway-crds', 'agentgateway']
 PERSISTED_ON_DOWN = ['cloudnative-pg', 'cilium']
 
 bootstrap_kubernetes(KUBE_CONTEXT)
@@ -140,4 +140,29 @@ helm_resource(
   resource_deps=['vault', 'external-secrets', 'cloudnative-pg', 'traefik'],
   labels=['2-Infra'],
   links=[link('http://grafana.localhost', 'grafana.localhost')],
+)
+
+helm_chart_deps(root_path('platform/core/agentgateway'))
+local_resource(
+  'agentgateway-crds',
+  cmd='kubectl apply --server-side --kustomize {gateway_api} && helm template {chart}/charts/agentgateway-crds-*.tgz | kubectl apply --server-side --filename -'.format(
+    gateway_api=root_path('platform/core/gateway-api'),
+    chart=root_path('platform/core/agentgateway'),
+  ),
+  deps=[root_path('platform/core/gateway-api'), root_path('platform/core/agentgateway/Chart.yaml')],
+  labels=['2-Infra'],
+)
+
+helm_resource(
+  'agentgateway',
+  root_path('platform/core/agentgateway'),
+  namespace='agentgateway',
+  flags=[
+    '--values', root_path('platform/core/agentgateway/values.local.yaml'),
+    '--create-namespace',
+  ],
+  deps=[root_path('platform/core/agentgateway')],
+  resource_deps=['agentgateway-crds', 'traefik'],
+  labels=['2-Infra'],
+  links=[link('http://agentgateway-ui.localhost', 'agentgateway-ui.localhost')],
 )

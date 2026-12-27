@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
+app: gateway-api
+namespace: kube-system
+environments:
+  - env: prod
+serverSideApply: true

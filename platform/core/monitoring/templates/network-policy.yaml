@@ -41,17 +41,6 @@ spec:
               protocol: TCP
             - port: "9965"
               protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: argocd
-      toPorts:
-        - ports:
-            - port: "8082"
-              protocol: TCP
-            - port: "8084"
-              protocol: TCP
-            - port: "8080"
-              protocol: TCP
     - toCIDR:
         - 10.0.0.1/32
       toPorts:
@@ -69,6 +58,20 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: alloy-cluster
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alloy-cluster
+  egress:
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

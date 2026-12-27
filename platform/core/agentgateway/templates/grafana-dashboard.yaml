@@ -1,0 +1,14 @@
+{{- if .Values.agentgateway.monitoring.enabled }}
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: agentgateway
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      instance: grafana
+  configMapRef:
+    name: agentgateway-dashboard
+    key: agentgateway.json
+{{- end }}

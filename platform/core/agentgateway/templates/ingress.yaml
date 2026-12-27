@@ -1,0 +1,36 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: agentgateway-ingress
+  labels:
+    external-dns/enabled: 'true'
+  annotations:
+    external-dns.kubernetes.io/target: {{ .Values.internalIngressTarget }}
+spec:
+  routes:
+    - match: Host(`{{ .Values.ingressHost }}`)
+      kind: Rule
+      services:
+        - name: agentgateway-proxy
+          port: 8080
+  {{- if .Values.certificate.enabled }}
+  tls:
+    secretName: agentgateway-tls
+  {{- else }}
+  tls: {}
+  {{- end }}
+{{- if .Values.ui.enabled }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: agentgateway-ui-ingress
+spec:
+  routes:
+    - match: Host(`{{ .Values.ui.ingressHost }}`)
+      kind: Rule
+      services:
+        - name: agentgateway-ui
+          port: 80
+  tls: {}
+{{- end }}

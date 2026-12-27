@@ -1,0 +1,11 @@
+apiVersion: v2
+name: agentgateway
+version: 1.0.0
+dependencies:
+  - name: agentgateway-crds
+    version: v1.8.1
+    repository: oci://cr.agentgateway.dev/charts
+    condition: agentgateway-crds.enabled
+  - name: agentgateway
+    version: v1.8.1
+    repository: oci://cr.agentgateway.dev/charts

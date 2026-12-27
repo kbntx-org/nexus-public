@@ -1,0 +1,15 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: agentgateway-proxy
+spec:
+  logging:
+    format: json
+  service:
+    spec:
+      type: ClusterIP
+  {{- if .Values.ui.enabled }}
+  rawConfig:
+    config:
+      adminAddr: 0.0.0.0:15000
+  {{- end }}
