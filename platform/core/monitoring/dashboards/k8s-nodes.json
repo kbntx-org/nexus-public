@@ -27,7 +27,6 @@
         "refresh": 2,
         "includeAll": true,
         "multi": true,
-        "allValue": ".*",
         "sort": 1,
         "current": {
           "text": "All",

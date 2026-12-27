@@ -2,6 +2,7 @@ locals {
   cloudflare_account_id       = "2bde0126da63a3a9c94029d14ea380db"
   incus_host                  = "incus-os.kbntx.com"
   incus_port                  = 8443
+  incus_metrics_port          = 8444
   administrator_email         = "redacted@example.com"
   github_identity_provider_id = one([for provider in data.cloudflare_zero_trust_access_identity_providers.all.result : provider.id if provider.type == "github"])
   incus_oidc_client_id        = cloudflare_zero_trust_access_application.incus.saas_app.client_id
@@ -66,6 +67,8 @@ resource "cloudflare_zero_trust_access_application" "incus" {
 
 resource "incus_server" "nuc" {
   config = {
+    "core.metrics_address" = ":${local.incus_metrics_port}"
+
     "oidc.issuer"    = "https://${data.cloudflare_zero_trust_organization.this.auth_domain}/cdn-cgi/access/sso/oidc/${local.incus_oidc_client_id}"
     "oidc.client.id" = local.incus_oidc_client_id
     "oidc.scopes"    = "openid,email,offline_access"

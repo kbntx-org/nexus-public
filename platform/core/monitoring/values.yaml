@@ -314,6 +314,8 @@ k8s-monitoring:
   prometheusOperatorObjects:
     enabled: true
     collector: alloy-cluster
+    scrapeConfigs:
+      enabled: true
   hostMetrics:
     enabled: true
     collector: alloy-node
@@ -336,6 +338,8 @@ k8s-monitoring:
           - operator: Exists
     alloy-cluster:
       presets: [statefulset]
+      alloy:
+        stabilityLevel: experimental
 
 networkPolicy:
   enabled: true

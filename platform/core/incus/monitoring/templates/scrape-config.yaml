@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: incus
+spec:
+  scheme: HTTPS
+  metricsPath: /1.0/metrics
+  staticConfigs:
+    - targets:
+        - incus-os.kbntx.com:8444
+  tlsConfig:
+    cert:
+      secret:
+        name: incus-monitoring-secret
+        key: clientCertificate
+    keySecret:
+      name: incus-monitoring-secret
+      key: clientKey
+  metricRelabelings:
+    - sourceLabels: [__name__]
+      regex: incus_cpu_seconds_total|incus_disk_read_bytes_total|incus_disk_written_bytes_total|incus_memory_MemAvailable_bytes|incus_memory_MemTotal_bytes|incus_network_receive_bytes_total|incus_network_transmit_bytes_total|incus_storage_pool_size_bytes|incus_storage_pool_used_bytes|incus_warnings_total|incusos_info|incusos_update_needs_reboot|node_boot_time_seconds|node_cpu_seconds_total|node_disk_read_bytes_total|node_disk_written_bytes_total|node_hwmon_chip_names|node_hwmon_fan_rpm|node_hwmon_temp_celsius|node_load1|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_network_receive_bytes_total|node_network_transmit_bytes_total|node_rapl_core_joules_total|node_rapl_package_joules_total|node_rapl_psys_joules_total|node_zfs_arc_size|smartmon_device_smart_healthy|smartmon_percentage_used_raw_value|smartmon_temperature_celsius_raw_value
+      action: keep

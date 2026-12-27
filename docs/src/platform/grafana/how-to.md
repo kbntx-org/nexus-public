@@ -73,8 +73,10 @@ deleteRules:
 ## Scrape a new component
 
 Add a `ServiceMonitor` or `PodMonitor` to its chart, and allow Alloy in through its network policy.
-Keep only the metrics your dashboards query (`metricRelabelings`), as the ArgoCD values do for its
-components.
+For something outside the cluster, add a `ScrapeConfig`, as
+<a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/incus/monitoring" target="_blank" rel="noopener"><code>incus/monitoring</code></a>
+does, and let Alloy out to it in the monitoring chart's network policy. Keep only the metrics your
+dashboards query (`metricRelabelings`), as the ArgoCD values do for its components.
 
 ## Add a datasource (platform)
 

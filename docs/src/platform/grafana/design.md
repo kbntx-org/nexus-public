@@ -19,7 +19,8 @@ and any other source on one dashboard. There are no traces yet.
 
 1. **Alloy**, from Grafana's `k8s-monitoring` chart, runs as a DaemonSet for pod logs and host
    metrics, plus one collector for cluster-level targets (kubelet, cAdvisor, kube-state-metrics, API
-   server) and every `ServiceMonitor` and `PodMonitor`.
+   server) and every `ServiceMonitor`, `PodMonitor` and `ScrapeConfig`, such as the one for Incus,
+   which also returns the NUC's own metrics.
 2. **Mimir** and **Loki** keep their data in R2 for 15 days. Locally Loki uses the filesystem and
    Mimir a local S3 store, RustFS.
 3. **Grafana**, with its own CNPG database, loads every dashboard and datasource it finds in any
@@ -40,6 +41,13 @@ and any other source on one dashboard. There are no traces yet.
   forgotten label never loses an alert.
 - **The node collector sees its pod's network**, not the host's, so the node dashboard has no
   network panel.
+- **Incus serves metrics on their own port**, with a certificate that can read nothing else, so
+  monitoring never gets access to the [Incus API](../cilium/design.md).
+- **Alloy's collector allows experimental components**, only because its `ScrapeConfig` support is
+  one, and the NUC is outside the cluster, where a `ServiceMonitor` can't point. An Alloy upgrade
+  may break it.
+- **A VM's CPU is missing from the Incus dashboard**: without an agent in the guest, Incus can't
+  measure it. The node dashboard has it.
 - **Provisioned dashboards can't be saved from the UI**: Git is the source.
 
 ## References
@@ -48,3 +56,5 @@ and any other source on one dashboard. There are no traces yet.
   — the chart, cluster-wide dashboards and datasources
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/rustfs" target="_blank" rel="noopener"><code>platform/core/rustfs/</code></a>
   — local-only S3 store
+- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/incus/monitoring" target="_blank" rel="noopener"><code>platform/core/incus/monitoring/</code></a>
+  — Incus scrape and dashboard
