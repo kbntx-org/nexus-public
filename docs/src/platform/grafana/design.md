@@ -28,6 +28,12 @@ and any other source on one dashboard. There are no traces yet.
 
 ## Decisions and gotchas
 
+- **Helm runs Grafana, the
+  <a href="https://grafana.github.io/grafana-operator/" target="_blank" rel="noopener">Grafana
+  Operator</a> only fills it**: its `Grafana` resource points at the existing instance, so
+  dashboards and alerts can be declared as resources while the chart keeps Grafana's version, login
+  and database. It logs in with its Kubernetes service account, the only one Grafana gives a role
+  to, so there is no password to store and password login stays off.
 - **Object storage, not volumes**: less to operate, and it grows apart from the cluster.
 - **Only allowlisted metrics are kept**, from the chart's defaults, to keep volume down. Add a
   metric only when a dashboard needs it.

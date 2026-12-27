@@ -58,6 +58,18 @@ grafana:
     auth:
       disable_login: true
       disable_login_form: true
+    auth.jwt:
+      enabled: true
+      header_name: Authorization
+      expect_claims: '{"aud": ["operator.grafana.com"]}'
+      username_claim: sub
+      email_claim: sub
+      auto_sign_up: true
+      role_attribute_strict: true
+      role_attribute_path: "sub == 'system:serviceaccount:monitoring:monitoring-grafana-operator' && 'Admin' || 'None'"
+      jwk_set_url: https://kubernetes.default.svc/openid/v1/jwks
+      jwk_set_bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tls_client_ca: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
     auth.github:
       enabled: true
       allow_sign_up: true

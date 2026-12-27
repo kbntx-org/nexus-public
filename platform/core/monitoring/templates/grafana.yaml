@@ -1,0 +1,11 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: Grafana
+metadata:
+  name: grafana
+  labels:
+    instance: grafana
+spec:
+  external:
+    url: http://monitoring-grafana.monitoring.svc
+  client:
+    useKubeAuth: true
