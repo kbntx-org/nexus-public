@@ -135,24 +135,6 @@ grafana:
             - receiver: ntfy-critical
               object_matchers:
                 - [severity, '=', critical]
-  sidecar:
-    alerts:
-      enabled: true
-      label: grafana-alert
-      labelValue: '1'
-      searchNamespace: ALL
-    dashboards:
-      enabled: true
-      label: grafana-dashboard
-      labelValue: '1'
-      searchNamespace: ALL
-      provider:
-        allowUiUpdates: false
-    datasources:
-      enabled: true
-      label: grafana-datasource
-      labelValue: '1'
-      searchNamespace: ALL
 
 loki:
   global:

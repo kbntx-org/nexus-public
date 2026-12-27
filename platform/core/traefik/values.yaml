@@ -45,5 +45,8 @@ traefik:
           X-Forwarded-For: keep
           CF-IPCountry: keep
 
+grafanaDashboards:
+  enabled: true
+
 networkPolicy:
   enabled: true

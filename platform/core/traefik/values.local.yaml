@@ -28,6 +28,10 @@ traefik:
       defaultCertificate:
         secretName: default-tls
 
+# Locally the Grafana Operator and its resource types only exist while monitoring runs.
+grafanaDashboards:
+  enabled: false
+
 # Tilt deploys into other namespaces than prod (default, traefik), which the policies would block.
 networkPolicy:
   enabled: false

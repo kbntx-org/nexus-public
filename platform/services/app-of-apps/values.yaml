@@ -48,6 +48,12 @@ argocd-apps:
           kind: '*'
         - group: external-secrets.io
           kind: '*'
+        - group: grafana.integreatly.org
+          kind: GrafanaAlertRuleGroup
+        - group: grafana.integreatly.org
+          kind: GrafanaDashboard
+        - group: grafana.integreatly.org
+          kind: GrafanaFolder
         - group: monitoring.coreos.com
           kind: '*'
         - group: networking.k8s.io

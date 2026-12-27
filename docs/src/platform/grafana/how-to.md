@@ -12,8 +12,8 @@ in Tilt (`tilt up -- monitoring`) and log in with the seeded `admin` / `admin`.
    sharing externally").
 2. Save it in the `dashboards/` folder of the chart that owns it, named after its title. The title
    starts with what it covers (`Traefik - Ingress`); there are no folders.
-3. Render the folder into a ConfigMap labelled `grafana-dashboard: "1"`, as
-   <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/traefik/templates/config-map.yaml" target="_blank" rel="noopener"><code>traefik/templates/config-map.yaml</code></a>
+3. Render the folder into `GrafanaDashboard` resources, as
+   <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/argocd/templates/grafana-dashboard.yaml" target="_blank" rel="noopener"><code>argocd/templates/grafana-dashboard.yaml</code></a>
    does.
 4. Start it with a short text panel saying what it shows and how to read it.
 
@@ -21,54 +21,54 @@ To change one, edit it locally, export it and overwrite the file. Keep its `uid`
 
 ## Add an alert
 
-Add the rule to the chart that owns what it watches, in a ConfigMap labelled `grafana-alert: "1"`:
+Add the rule to the chart that owns what it watches, with a folder for it:
 
 ```yaml
-apiVersion: v1
-kind: ConfigMap
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaFolder
 metadata:
-  name: my-app-alerts
-  labels:
-    grafana-alert: '1'
-data:
-  my-app-alerts.yaml: |
-    apiVersion: 1
-    groups:
-      - orgId: 1
-        name: my-app
-        folder: My app
-        interval: 1m
-        rules:
-          - uid: my-app-down
-            title: My app is down
-            condition: A
-            for: 5m
-            labels:
-              severity: critical
-            annotations:
-              summary: No replica has been available for 5 minutes
-            data:
-              - refId: A
-                datasourceUid: mimir
-                relativeTimeRange: { from: 300, to: 0 }
-                model:
-                  refId: A
-                  instant: true
-                  expr: kube_deployment_status_replicas_available{deployment="my-app"} == bool 0
+  name: my-app
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      instance: grafana
+  title: My app
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: my-app
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      instance: grafana
+  folderRef: my-app
+  interval: 1m
+  rules:
+    - uid: my-app-down
+      title: My app is down
+      condition: A
+      for: 5m
+      noDataState: NoData
+      execErrState: Error
+      labels:
+        severity: critical
+      annotations:
+        summary: No replica has been available for 5 minutes
+      data:
+        - refId: A
+          datasourceUid: mimir
+          relativeTimeRange: { from: 300, to: 0 }
+          model:
+            refId: A
+            instant: true
+            expr: kube_deployment_status_replicas_available{deployment="my-app"} == bool 0
 ```
 
-`severity: critical` makes the phone notification loud; leave the label out for a normal one. The
-file name must be unique across charts.
-
-To remove an alert, replace its rule with a `deleteRules` entry and drop the file once that has
-deployed. Removing the file alone leaves the rule running, since Grafana keeps it in its database:
-
-```yaml
-apiVersion: 1
-deleteRules:
-  - orgId: 1
-    uid: my-app-down
-```
+`severity: critical` makes the phone notification loud; leave the label out for a normal one. To
+remove an alert, delete its rule, or the whole resource if it was the last one.
 
 ## Scrape a new component
 
@@ -80,9 +80,9 @@ dashboards query (`metricRelabelings`), as the ArgoCD values do for its componen
 
 ## Add a datasource (platform)
 
-Without a secret, add it to the monitoring chart's `values.yaml`. With one, add an `ExternalSecret`
-to the owning chart whose template renders the datasource YAML into a Secret labelled
-`grafana-datasource: "1"`, so the credential never touches Git.
+Without a secret, add it to the monitoring chart's `values.yaml`. With one, add a
+`GrafanaDatasource` to the owning chart, with an `ExternalSecret` its `valuesFrom` reads the
+credential from, so it never touches Git.
 
 ## Find logs
 

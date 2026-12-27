@@ -23,8 +23,8 @@ and any other source on one dashboard. There are no traces yet.
    which also returns the NUC's own metrics.
 2. **Mimir** and **Loki** keep their data in R2 for 15 days. Locally Loki uses the filesystem and
    Mimir a local S3 store, RustFS.
-3. **Grafana**, with its own CNPG database, loads every dashboard and datasource it finds in any
-   namespace by label, so each chart ships its own next to its workload.
+3. **Grafana**, with its own CNPG database, shows them. Each chart ships its dashboards and alerts
+   next to its workload, as resources the Grafana Operator loads from any namespace.
 
 ## Decisions and gotchas
 
@@ -54,7 +54,8 @@ and any other source on one dashboard. There are no traces yet.
   may break it.
 - **A VM's CPU is missing from the Incus dashboard**: without an agent in the guest, Incus can't
   measure it. The node dashboard has it.
-- **Provisioned dashboards can't be saved from the UI**: Git is the source.
+- **Git is the source for dashboards**: an admin can save one from the UI, but the operator puts
+  back the version from Git at its next sync.
 
 ## References
 
