@@ -2,3 +2,6 @@
 app: mcp-gateway
 environments:
   - env: prod
+    # Remove once ArgoCD ships a Helm with https://github.com/helm/helm/issues/32132 fixed.
+    valueFiles:
+      - values.yaml
