@@ -1,14 +1,14 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: agentgateway-proxy
+  name: mcp-gateway
 spec:
   gatewayClassName: agentgateway
   infrastructure:
     parametersRef:
       group: agentgateway.dev
       kind: AgentgatewayParameters
-      name: agentgateway-proxy
+      name: mcp-gateway
   listeners:
     - name: http
       protocol: HTTP

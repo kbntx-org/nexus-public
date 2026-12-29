@@ -1,16 +1,9 @@
-ingressHost: agentgateway.localhost
-
-certificate:
-  enabled: false
-
-ui:
-  enabled: true
-  ingressHost: agentgateway-ui.localhost
-
 agentgateway-crds:
   enabled: false
 
 agentgateway:
+  rbac:
+    gatewayNamespaces: []
   monitoring:
     enabled: false
 

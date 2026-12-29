@@ -32,6 +32,14 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: traefik-ingress
+            app.kubernetes.io/name: traefik
+      toPorts:
+        - ports:
+            - port: "8011"
+              protocol: TCP
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:

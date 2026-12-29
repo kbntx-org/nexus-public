@@ -31,7 +31,10 @@ than inventing a new shape.
 - **Frontends are domain-driven per page.** A page owns its root component, services, context,
   models and components. Pages never import from each other; reuse goes through `shared`.
 - **Helm:** one file per resource kind in `templates/`; environment overrides in
-  `values.<env>.yaml`; third-party software goes through an umbrella chart.
+  `values.<env>.yaml`; third-party software goes through an umbrella chart. In
+  `platform/services/mcp-gateway/deploy`, an MCP server is a `<name>-mcp-config` section in
+  `values.yaml`; the resources every server gets are in `templates/mcps/generic/`, and only what is
+  specific to one, such as RBAC, goes in its own folder in `templates/mcps/`.
 
 ## Naming and Comments
 

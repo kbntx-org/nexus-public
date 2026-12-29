@@ -2,15 +2,17 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: agentgateway
+  name: agent-gateway
 spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: agentgateway
   ingress:
     - fromEndpoints:
+        {{- range .Values.agentgateway.rbac.gatewayNamespaces }}
         - matchLabels:
-            app.kubernetes.io/name: agentgateway-proxy
+            k8s:io.kubernetes.pod.namespace: {{ . }}
+        {{- end }}
       toPorts:
         - ports:
             - port: "9978"
@@ -36,46 +38,6 @@ spec:
       toPorts:
         - ports:
             - port: "8001"
-              protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: agentgateway-proxy
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: agentgateway-proxy
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik-ingress
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: monitoring
-      toPorts:
-        - ports:
-            - port: "15020"
-              protocol: TCP
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: agentgateway
-      toPorts:
-        - ports:
-            - port: "9978"
               protocol: TCP
     - toCIDRSet:
         - cidr: 0.0.0.0/0

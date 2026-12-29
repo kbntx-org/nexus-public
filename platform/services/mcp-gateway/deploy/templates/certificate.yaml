@@ -2,9 +2,9 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: agentgateway-tls
+  name: mcp-gateway-tls
 spec:
-  secretName: agentgateway-tls
+  secretName: mcp-gateway-tls
   issuerRef:
     name: letsencrypt-dns01
     kind: ClusterIssuer

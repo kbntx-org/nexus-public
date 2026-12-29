@@ -18,6 +18,7 @@ spec:
         checksum/bootstrap: {{ (.Files.Glob "files/*").AsConfig | sha256sum }}
     spec:
       runtimeClassName: kata-ebpf
+      serviceAccountName: workspace
       automountServiceAccountToken: false
       securityContext:
         runAsUser: 1000
@@ -27,6 +28,13 @@ spec:
           configMap:
             name: workspace-bootstrap
             defaultMode: 0555
+        - name: mcp-gateway-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: mcp-gateway
+                  expirationSeconds: 86400
       containers:
         - name: workspace
           image: "{{ .Values.sandboxImage.repository }}:{{ .Values.sandboxImage.tag }}"
@@ -61,6 +69,9 @@ spec:
           volumeMounts:
             - name: bootstrap
               mountPath: /bootstrap
+              readOnly: true
+            - name: mcp-gateway-token
+              mountPath: /var/run/secrets/mcp-gateway
               readOnly: true
           volumeDevices:
             - name: disk

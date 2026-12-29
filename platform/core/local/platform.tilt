@@ -6,7 +6,7 @@ update_settings(max_parallel_updates=6)
 default_registry(REGISTRY_REF)
 
 CORE_RESOURCES = ['cilium', 'vault', 'external-secrets', 'traefik', 'metrics-server-repo', 'metrics-server', 'cloudnative-pg', 'rustfs', 'watch-ingresses', 'headlamp']
-OPTIONAL_RESOURCES = ['monitoring', 'agent-gateway-crds', 'agent-gateway']
+OPTIONAL_RESOURCES = ['monitoring', 'agent-gateway-crds', 'agent-gateway', 'mcp-gateway']
 PERSISTED_ON_DOWN = ['cloudnative-pg', 'cilium']
 
 bootstrap_kubernetes(KUBE_CONTEXT)
@@ -162,7 +162,21 @@ helm_resource(
     '--create-namespace',
   ],
   deps=[root_path('platform/core/agent-gateway')],
-  resource_deps=['agent-gateway-crds', 'traefik'],
+  resource_deps=['agent-gateway-crds'],
   labels=['2-Infra'],
-  links=[link('http://agentgateway-ui.localhost', 'agentgateway-ui.localhost')],
+)
+
+helm_chart_deps(root_path('platform/services/mcp-gateway/deploy'))
+helm_resource(
+  'mcp-gateway',
+  root_path('platform/services/mcp-gateway/deploy'),
+  namespace='mcp-gateway',
+  flags=[
+    '--values', root_path('platform/services/mcp-gateway/deploy/values.local.yaml'),
+    '--create-namespace',
+  ],
+  deps=[root_path('platform/services/mcp-gateway/deploy')],
+  resource_deps=['agent-gateway', 'external-secrets', 'traefik', 'vault'],
+  labels=['2-Infra'],
+  links=[link('http://mcp-ui.localhost', 'mcp-ui.localhost')],
 )

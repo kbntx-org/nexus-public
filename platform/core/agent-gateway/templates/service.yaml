@@ -9,17 +9,3 @@ spec:
     - name: http
       port: 8001
       targetPort: http
-{{- if .Values.ui.enabled }}
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: agentgateway-ui
-spec:
-  selector:
-    app.kubernetes.io/name: agentgateway-proxy
-  ports:
-    - name: ui
-      port: 80
-      targetPort: 15000
-{{- end }}

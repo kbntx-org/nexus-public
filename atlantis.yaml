@@ -24,3 +24,9 @@ projects:
     autoplan:
       when_modified:
         - '**/*'
+
+  - name: mcp-gateway
+    dir: platform/services/mcp-gateway/provision
+    autoplan:
+      when_modified:
+        - '**/*'

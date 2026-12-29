@@ -1,7 +1,7 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayParameters
 metadata:
-  name: agentgateway-proxy
+  name: mcp-gateway
 spec:
   logging:
     format: json

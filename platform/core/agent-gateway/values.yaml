@@ -1,17 +1,8 @@
-ingressHost: agentgateway.kbntx.com
-internalIngressTarget: internal.kbntx.com
-
-certificate:
-  enabled: true
-
-ui:
-  enabled: false
-
 agentgateway:
   fullnameOverride: agent-gateway
   rbac:
     gatewayNamespaces:
-      - agent-gateway
+      - mcp-gateway
   istio:
     enabled: false
   monitoring:
@@ -19,6 +10,9 @@ agentgateway:
     serviceMonitor:
       enabled: false
       interval: 60s
+    proxy:
+      namespaceSelector:
+        any: true
 
 serviceAccountKeys:
   image:

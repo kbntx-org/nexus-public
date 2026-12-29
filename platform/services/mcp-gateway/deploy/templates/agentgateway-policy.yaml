@@ -1,0 +1,97 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: access-log
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: mcp-gateway
+  frontend:
+    accessLog:
+      attributes:
+        add:
+          - name: caller
+            expression: coalesce(jwt.email, jwt.sub, apiKey.user)
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: api-key
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        authentication: api-key
+  traffic:
+    apiKeyAuthentication:
+      mode: Strict
+      location:
+        header:
+          name: {{ .Values.identities.apiKey.header }}
+      secretRef:
+        name: api-keys
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: service-account
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        authentication: service-account
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      location:
+        header:
+          name: {{ .Values.identities.serviceAccount.header }}
+      providers:
+        - issuer: {{ .Values.identities.serviceAccount.issuer }}
+          audiences:
+            - {{ .Values.identities.serviceAccount.audience }}
+          jwks:
+            remote:
+              url: {{ .Values.identities.serviceAccount.jwksUrl }}
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          {{- range .Values.identities.serviceAccount.callers }}
+          - jwt.sub == {{ . | quote }}
+          {{- end }}
+{{- if .Values.identities.cloudflareAccess.enabled }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: cloudflare-access
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        authentication: cloudflare-access
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: {{ required "identities.cloudflareAccess.issuer is an output of ../provision" .Values.identities.cloudflareAccess.issuer }}
+          audiences:
+            - {{ required "identities.cloudflareAccess.clientId is an output of ../provision" .Values.identities.cloudflareAccess.clientId }}
+          jwks:
+            remote:
+              url: {{ .Values.identities.cloudflareAccess.issuer }}/jwks
+      mcp:
+        clientId: {{ .Values.identities.cloudflareAccess.clientId }}
+        resourceMetadata:
+          scopesSupported:
+            - openid
+            - email
+            - offline_access
+          bearerMethodsSupported:
+            - header
+{{- end }}

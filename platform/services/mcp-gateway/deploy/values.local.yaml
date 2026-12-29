@@ -1,0 +1,30 @@
+# ---------------------------------------- Gateway -----------------------------------------
+ingressHost: mcp.localhost
+
+certificate:
+  enabled: false
+
+ui:
+  enabled: true
+  ingressHost: mcp-ui.localhost
+
+networkPolicy:
+  enabled: false
+
+externalSecrets:
+  vaultServer: http://vault.default.svc.cluster.local:8200
+  vaultPath: dev
+  vaultRole: admin
+
+identities:
+  cloudflareAccess:
+    enabled: false
+  serviceAccount:
+    issuer: https://10.5.0.2:6443
+
+# ---------------------------------------- Grafana -----------------------------------------
+grafana-mcp-config:
+  credentials:
+    - header: Authorization
+      prefix: 'Basic '
+      key: grafanaBasicAuth

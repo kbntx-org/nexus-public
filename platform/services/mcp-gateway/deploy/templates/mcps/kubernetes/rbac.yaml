@@ -1,0 +1,49 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubernetes-mcp-server-view-platform
+rules:
+  - apiGroups: [""]
+    resources: [nodes, persistentvolumes]
+    verbs: [get, list, watch]
+  - apiGroups:
+      - agentgateway.dev
+      - apiextensions.k8s.io
+      - argoproj.io
+      - cert-manager.io
+      - cilium.io
+      - cloudflare.kbntx.com
+      - gateway.networking.k8s.io
+      - grafana.integreatly.org
+      - monitoring.coreos.com
+      - postgresql.cnpg.io
+      - storage.k8s.io
+      - traefik.io
+    resources: ["*"]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubernetes-mcp-server-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: kubernetes-mcp-server
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubernetes-mcp-server-view-platform
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kubernetes-mcp-server-view-platform
+subjects:
+  - kind: ServiceAccount
+    name: kubernetes-mcp-server
+    namespace: {{ .Release.Namespace }}

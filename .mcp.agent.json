@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "grafana-local": {
+      "type": "http",
+      "url": "http://localhost:8932/mcp"
+    },
+    "grafana-prod": {
+      "type": "http",
+      "url": "https://mcp.kbntx.com/grafana",
+      "headers": {
+        "X-Api-Key": "${MCP_GATEWAY_API_KEY}"
+      }
+    },
+    "kubernetes-prod": {
+      "type": "http",
+      "url": "https://mcp.kbntx.com/kubernetes",
+      "headers": {
+        "X-Api-Key": "${MCP_GATEWAY_API_KEY}"
+      }
+    },
+    "playwright": {
+      "type": "http",
+      "url": "http://localhost:8931/mcp"
+    }
+  }
+}

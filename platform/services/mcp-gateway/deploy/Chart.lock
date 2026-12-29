@@ -1,0 +1,9 @@
+dependencies:
+- name: grafana-mcp
+  repository: https://grafana-community.github.io/helm-charts
+  version: 0.48.0
+- name: kubernetes-mcp-server
+  repository: oci://ghcr.io/containers/charts
+  version: 0.2.0
+digest: sha256:6140f7cc4c6b79046089d76d0dc018194243303feef3ff592c8eedc5cd8bfe23
+generated: "2026-12-27T18:11:31.636960168Z"

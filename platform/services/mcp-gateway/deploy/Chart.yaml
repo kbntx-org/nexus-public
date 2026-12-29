@@ -1,0 +1,10 @@
+apiVersion: v2
+name: mcp-gateway
+version: 1.0.0
+dependencies:
+  - name: grafana-mcp
+    version: 0.48.0
+    repository: https://grafana-community.github.io/helm-charts
+  - name: kubernetes-mcp-server
+    version: 0.2.0
+    repository: oci://ghcr.io/containers/charts

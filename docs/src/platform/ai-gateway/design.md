@@ -12,9 +12,19 @@ because it is:
   up every server and its credentials.
 - **Free and open source**, and it runs in our cluster.
 
+Every caller uses the same MCP URLs, and each kind logs in its own way:
+
+- **People** use Cloudflare Access, in their browser.
+- **Pods in the cluster** send their Kubernetes service account token in the `X-Kubernetes-Token`
+  header, so they hold no long-lived secret. Only the service accounts listed in the gateway's
+  values get in.
+- **Other agents** send an API key in the `X-Api-Key` header, set up in `.mcp.agent.json`.
+
 ## References
 
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/agent-gateway" target="_blank" rel="noopener"><code>platform/core/agent-gateway/</code></a>
-  — controller, gateway and its ingress
+  — the controller, which runs every gateway
+- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/services/mcp-gateway" target="_blank" rel="noopener"><code>platform/services/mcp-gateway/</code></a>
+  — the gateway for MCP servers, and its Cloudflare login
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/gateway-api" target="_blank" rel="noopener"><code>platform/core/gateway-api/</code></a>
   — Gateway API resource types

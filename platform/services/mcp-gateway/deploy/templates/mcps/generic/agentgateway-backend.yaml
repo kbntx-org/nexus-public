@@ -1,0 +1,35 @@
+{{- range $key, $server := .Values }}
+{{- if hasSuffix "-mcp-config" $key }}
+{{- $name := trimSuffix "-mcp-config" $key }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: {{ $name }}
+spec:
+  mcp:
+    targets:
+      - name: {{ $name }}
+        static:
+          host: {{ $server.service }}.{{ $.Release.Namespace }}.svc.cluster.local
+          port: {{ $server.port }}
+          path: /mcp
+          protocol: StreamableHTTP
+          {{- with $server.credentials }}
+          policies:
+            auth:
+              credentials:
+                {{- range . }}
+                - location:
+                    header:
+                      name: {{ .header }}
+                      {{- with .prefix }}
+                      prefix: {{ . | quote }}
+                      {{- end }}
+                  secretRef:
+                    name: mcp-credentials
+                    key: {{ .key }}
+                {{- end }}
+          {{- end }}
+{{- end }}
+{{- end }}
