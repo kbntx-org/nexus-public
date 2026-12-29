@@ -20,5 +20,10 @@ agentgateway:
       enabled: false
       interval: 60s
 
+serviceAccountKeys:
+  image:
+    repository: registry.k8s.io/kubectl
+    tag: v1.37.4
+
 networkPolicy:
   enabled: true
