@@ -1,5 +1,10 @@
 {
   "mcpServers": {
+    "argocd-prod": {
+      "type": "http",
+      "url": "https://mcp.kbntx.com/argocd",
+      "headersHelper": "printf '{\"X-Kubernetes-Token\":\"%s\"}' \"$(cat /var/run/secrets/mcp-gateway/token)\""
+    },
     "grafana-local": {
       "type": "http",
       "url": "http://localhost:8932/mcp"
@@ -7,16 +12,17 @@
     "grafana-prod": {
       "type": "http",
       "url": "https://mcp.kbntx.com/grafana",
-      "headers": {
-        "X-Api-Key": "${MCP_GATEWAY_API_KEY}"
-      }
+      "headersHelper": "printf '{\"X-Kubernetes-Token\":\"%s\"}' \"$(cat /var/run/secrets/mcp-gateway/token)\""
     },
     "kubernetes-prod": {
       "type": "http",
       "url": "https://mcp.kbntx.com/kubernetes",
-      "headers": {
-        "X-Api-Key": "${MCP_GATEWAY_API_KEY}"
-      }
+      "headersHelper": "printf '{\"X-Kubernetes-Token\":\"%s\"}' \"$(cat /var/run/secrets/mcp-gateway/token)\""
+    },
+    "opentofu": {
+      "type": "http",
+      "url": "https://mcp.kbntx.com/opentofu",
+      "headersHelper": "printf '{\"X-Kubernetes-Token\":\"%s\"}' \"$(cat /var/run/secrets/mcp-gateway/token)\""
     },
     "playwright": {
       "type": "http",

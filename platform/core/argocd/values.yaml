@@ -79,6 +79,7 @@ argo-cd:
     cm:
       admin.enabled: false
       accounts.ci: apiKey
+      accounts.mcp: apiKey
       exec.enabled: true
       dex.config: |
         connectors:
@@ -108,6 +109,9 @@ argo-cd:
         p, role:ci, applications, sync, default/*, allow
         p, role:ci, applications, update, default/*, allow
         p, role:ci, applications, action/apps/Deployment/restart, default/*, allow
+
+        g, mcp, role:mcp
+        p, role:mcp, applications, get, */*, allow
     params:
       server.insecure: true
       server.dex.server: http://argocd-dex-server:5556

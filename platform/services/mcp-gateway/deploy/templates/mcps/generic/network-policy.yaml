@@ -1,6 +1,6 @@
 {{- if .Values.networkPolicy.enabled }}
 {{- range $key, $server := .Values }}
-{{- if hasSuffix "-mcp-config" $key }}
+{{- if and (hasSuffix "-mcp-config" $key) $server.service }}
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

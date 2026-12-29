@@ -11,12 +11,16 @@ spec:
     targets:
       - name: {{ $name }}
         static:
-          host: {{ $server.service }}.{{ $.Release.Namespace }}.svc.cluster.local
+          host: {{ $server.host | default (printf "%s.%s.svc.cluster.local" $server.service $.Release.Namespace) }}
           port: {{ $server.port }}
           path: /mcp
           protocol: StreamableHTTP
-          {{- with $server.credentials }}
+          {{- if or $server.host $server.credentials }}
           policies:
+            {{- if $server.host }}
+            tls: {}
+            {{- end }}
+            {{- with $server.credentials }}
             auth:
               credentials:
                 {{- range . }}
@@ -30,6 +34,7 @@ spec:
                     name: mcp-credentials
                     key: {{ .key }}
                 {{- end }}
+            {{- end }}
           {{- end }}
 {{- end }}
 {{- end }}

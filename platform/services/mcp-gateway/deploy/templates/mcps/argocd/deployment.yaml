@@ -1,0 +1,65 @@
+{{- $config := index .Values "argocd-mcp-config" }}
+{{- if $config }}
+{{- $server := index .Values "argocd-mcp" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $config.service }}
+  labels:
+    app.kubernetes.io/name: {{ $config.service }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $config.service }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $config.service }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: argocd-mcp
+          image: "{{ $server.image.repository }}:{{ $server.image.tag }}"
+          args:
+            - http
+            - --stateless
+            - --allow-unauthenticated
+            - --bind-address=0.0.0.0
+            - --port={{ $config.port }}
+            - --allowed-host-header={{ $config.service }}.{{ .Release.Namespace }}.svc.cluster.local
+          env:
+            - name: ARGOCD_BASE_URL
+              value: {{ $server.argocdUrl }}
+            - name: MCP_READ_ONLY
+              value: "true"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: {{ $config.port }}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          livenessProbe:
+            periodSeconds: 60
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            periodSeconds: 60
+            httpGet:
+              path: /healthz
+              port: http
+{{- end }}

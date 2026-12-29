@@ -1,0 +1,14 @@
+{{- $config := index .Values "argocd-mcp-config" }}
+{{- if $config }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $config.service }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ $config.service }}
+  ports:
+    - name: http
+      port: {{ $config.port }}
+      targetPort: http
+{{- end }}

@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "argocd-prod": {
+      "type": "http",
+      "url": "https://mcp.kbntx.com/argocd",
+      "oauth": {
+        "callbackPort": 8765
+      }
+    },
     "grafana-local": {
       "type": "http",
       "url": "http://localhost:8932/mcp"
@@ -14,6 +21,13 @@
     "kubernetes-prod": {
       "type": "http",
       "url": "https://mcp.kbntx.com/kubernetes",
+      "oauth": {
+        "callbackPort": 8765
+      }
+    },
+    "opentofu": {
+      "type": "http",
+      "url": "https://mcp.kbntx.com/opentofu",
       "oauth": {
         "callbackPort": 8765
       }

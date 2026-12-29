@@ -70,7 +70,8 @@ where CI writes the tag. ArgoCD polls both repositories, so a change lands withi
   folder, plus its `manifestsValues` file, in the `manifest-generate-paths` annotation. A chart that
   reads a file outside its folder would miss changes to it.
 - **Login is GitHub SSO through Dex**, with a GitHub team mapped to `role:admin`; the local `admin`
-  account is disabled.
+  account is disabled. Machines use API key accounts with their own role: the MCP server's can only
+  read.
 - **The reconcile and git duration histograms top out at 16s and 20s**: a slower call shows at the
   ceiling, not its real duration.
 

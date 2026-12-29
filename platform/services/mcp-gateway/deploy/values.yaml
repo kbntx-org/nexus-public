@@ -93,3 +93,31 @@ kubernetes-mcp-server:
       - group: ''
         version: v1
         kind: Secret
+
+# ---------------------------------------- Argo CD -----------------------------------------
+argocd-mcp-config:
+  service: argocd-mcp
+  port: 3000
+  credentials:
+    - header: X-Argocd-Api-Token
+      key: argocdApiToken
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            app.kubernetes.io/name: argocd-server
+      toPorts:
+        - ports:
+            - port: '8080'
+              protocol: TCP
+
+argocd-mcp:
+  image:
+    repository: ghcr.io/argoproj-labs/mcp-for-argocd
+    tag: v0.9.1
+  argocdUrl: http://argocd-server.argocd.svc
+
+# ---------------------------------------- OpenTofu ----------------------------------------
+opentofu-mcp-config:
+  host: mcp.opentofu.org
+  port: 443

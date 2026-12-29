@@ -24,3 +24,6 @@ grafana-mcp-config:
     - header: Authorization
       prefix: 'Basic '
       key: grafanaBasicAuth
+
+# ---------------------------------------- Argo CD -----------------------------------------
+argocd-mcp-config: null

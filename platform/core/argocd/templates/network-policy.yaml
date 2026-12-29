@@ -67,6 +67,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: traefik-ingress
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: mcp-gateway
+            app.kubernetes.io/name: argocd-mcp
       toPorts:
         - ports:
             - port: "8080"

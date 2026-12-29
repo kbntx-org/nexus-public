@@ -15,10 +15,17 @@ because it is:
 Every caller uses the same MCP URLs, and each kind logs in its own way:
 
 - **People** use Cloudflare Access, in their browser.
-- **Pods in the cluster** send their Kubernetes service account token in the `X-Kubernetes-Token`
-  header, so they hold no long-lived secret. Only the service accounts listed in the gateway's
-  values get in.
-- **Other agents** send an API key in the `X-Api-Key` header, set up in `.mcp.agent.json`.
+- **Agents in the cluster** send their pod's Kubernetes service account token in the
+  `X-Kubernetes-Token` header, set up in `.mcp.agent.json`. It is short-lived, so they hold no
+  long-lived secret. Only the service accounts listed in the gateway's values get in.
+- **Anything else** sends an API key in the `X-Api-Key` header.
+
+## Decisions and gotchas
+
+- **Servers run in the cluster, or are hosted by their vendor** when they only serve public data,
+  such as the OpenTofu registry. The gateway checks the caller's login and removes it before
+  forwarding, so a vendor never sees it.
+- **Servers run read-only**: agents make changes through Git, not through the gateway.
 
 ## References
 
