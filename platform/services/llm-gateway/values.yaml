@@ -1,0 +1,10 @@
+ingressHost: llm.kbntx.com
+internalIngressTarget: internal.kbntx.com
+
+certificate:
+  enabled: true
+
+networkPolicy:
+  enabled: true
+
+maxRequestSize: 32Mi

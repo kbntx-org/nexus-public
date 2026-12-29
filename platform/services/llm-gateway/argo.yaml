@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../.yaml-schemas/argo.schema.json
+app: llm-gateway
+environments:
+  - env: prod

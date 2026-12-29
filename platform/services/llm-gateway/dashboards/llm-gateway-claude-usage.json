@@ -1,0 +1,477 @@
+{
+  "uid": "llm-gateway-claude-usage",
+  "title": "LLM Gateway - Claude usage",
+  "editable": true,
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "### LLM Gateway - Claude usage\nHow much of the Claude subscription is used, and which models use it. Anthropic reports the **5-hour** and **7-day** limits with each answer, so they include usage from outside the gateway but only refresh when a call goes through it: once a reset time has passed, the percentage above it is out of date until the next call. Tokens only count calls made through the gateway."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "5-hour limit used",
+      "description": "As of the last call through the gateway.",
+      "datasource": {
+        "type": "loki",
+        "uid": "ceyzgf1ei5dz4e"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "ceyzgf1ei5dz4e"
+          },
+          "expr": "last_over_time({app_kubernetes_io_name=\"llm-gateway\"} | json | unwrap plan_five_hour_utilization | __error__=\"\" [$__range]) by (app_kubernetes_io_name)",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.7
+              },
+              {
+                "color": "red",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "5-hour limit resets",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "ceyzgf1ei5dz4e"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "ceyzgf1ei5dz4e"
+          },
+          "expr": "last_over_time({app_kubernetes_io_name=\"llm-gateway\"} | json | unwrap plan_five_hour_reset | __error__=\"\" [$__range]) by (app_kubernetes_io_name) * 1000",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "7-day limit used",
+      "description": "As of the last call through the gateway.",
+      "datasource": {
+        "type": "loki",
+        "uid": "ceyzgf1ei5dz4e"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "ceyzgf1ei5dz4e"
+          },
+          "expr": "last_over_time({app_kubernetes_io_name=\"llm-gateway\"} | json | unwrap plan_seven_day_utilization | __error__=\"\" [$__range]) by (app_kubernetes_io_name)",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.7
+              },
+              {
+                "color": "red",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "7-day limit resets",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "ceyzgf1ei5dz4e"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "ceyzgf1ei5dz4e"
+          },
+          "expr": "last_over_time({app_kubernetes_io_name=\"llm-gateway\"} | json | unwrap plan_seven_day_reset | __error__=\"\" [$__range]) by (app_kubernetes_io_name) * 1000",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Subscription limits used",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "ceyzgf1ei5dz4e"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "ceyzgf1ei5dz4e"
+          },
+          "expr": "last_over_time({app_kubernetes_io_name=\"llm-gateway\"} | json | unwrap plan_five_hour_utilization | __error__=\"\" [$__interval]) by (app_kubernetes_io_name)",
+          "legendFormat": "5-hour",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "ceyzgf1ei5dz4e"
+          },
+          "expr": "last_over_time({app_kubernetes_io_name=\"llm-gateway\"} | json | unwrap plan_seven_day_utilization | __error__=\"\" [$__interval]) by (app_kubernetes_io_name)",
+          "legendFormat": "7-day",
+          "queryType": "range"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "lineWidth": 1,
+            "showPoints": "never",
+            "fillOpacity": 0,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Tokens by model",
+      "description": "Input, cached or not, and output.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (gen_ai_request_model) (increase(agentgateway_gen_ai_client_token_usage_sum{gateway=\"llm-gateway/llm-gateway\", gen_ai_token_type=~\"input|output\"}[$__rate_interval]))",
+          "legendFormat": "{{gen_ai_request_model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "showPoints": "never",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "drawStyle": "bars"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["sum"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Tokens by type",
+      "description": "Cache reads are the cheapest input, and cache writes the most expensive.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum (increase(agentgateway_gen_ai_client_token_usage_sum{gateway=\"llm-gateway/llm-gateway\", gen_ai_token_type=\"input_cache_read\"}[$__rate_interval]))",
+          "legendFormat": "Cache read"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum (increase(agentgateway_gen_ai_client_token_usage_sum{gateway=\"llm-gateway/llm-gateway\", gen_ai_token_type=\"input_cache_write\"}[$__rate_interval]))",
+          "legendFormat": "Cache write"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum (increase(agentgateway_gen_ai_client_token_usage_sum{gateway=\"llm-gateway/llm-gateway\", gen_ai_token_type=\"input\"}[$__rate_interval])) - sum (increase(agentgateway_gen_ai_client_token_usage_sum{gateway=\"llm-gateway/llm-gateway\", gen_ai_token_type=~\"input_cache_read|input_cache_write\"}[$__rate_interval]))",
+          "legendFormat": "Uncached input"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum (increase(agentgateway_gen_ai_client_token_usage_sum{gateway=\"llm-gateway/llm-gateway\", gen_ai_token_type=\"output\"}[$__rate_interval]))",
+          "legendFormat": "Output"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "showPoints": "never",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "drawStyle": "bars"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["sum"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

@@ -12,6 +12,18 @@ because it is:
   up every server and its credentials.
 - **Free and open source**, and it runs in our cluster.
 
+Claude Code's model calls go through a gateway of their own, on the caller's Claude login:
+
+- **The gateway holds no Anthropic key.** It forwards the login to Anthropic, so usage counts
+  against the caller's subscription, and the costs it reports are API list prices, not what is
+  billed.
+- **It has no login of its own**: it is only reachable over WARP, and is of no use without a Claude
+  login.
+- **It logs models, tokens, cost, latency, errors and how much of the subscription's limits is
+  used**, never prompts or logins. A Grafana dashboard shows the limits and tokens.
+- **It is separate from the MCP gateway** because long conversations need a larger request limit,
+  which applies to a whole gateway.
+
 Every caller uses the same MCP URLs, and each kind logs in its own way:
 
 - **People** use Cloudflare Access, in their browser.
@@ -33,5 +45,7 @@ Every caller uses the same MCP URLs, and each kind logs in its own way:
   — the controller, which runs every gateway
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/services/mcp-gateway" target="_blank" rel="noopener"><code>platform/services/mcp-gateway/</code></a>
   — the gateway for MCP servers, and its Cloudflare login
+- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/services/llm-gateway" target="_blank" rel="noopener"><code>platform/services/llm-gateway/</code></a>
+  — the gateway for model calls
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/gateway-api" target="_blank" rel="noopener"><code>platform/core/gateway-api/</code></a>
   — Gateway API resource types

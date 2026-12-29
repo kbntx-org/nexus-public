@@ -1,0 +1,10 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: llm-gateway
+spec:
+  logging:
+    format: json
+  service:
+    spec:
+      type: ClusterIP

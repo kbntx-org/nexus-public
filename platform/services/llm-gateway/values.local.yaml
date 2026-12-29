@@ -1,0 +1,4 @@
+ingressHost: llm.localhost
+
+certificate:
+  enabled: false

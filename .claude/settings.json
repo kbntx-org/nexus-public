@@ -1,4 +1,7 @@
 {
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm.kbntx.com"
+  },
   "sandbox": {
     "enabled": true
   },

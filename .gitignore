@@ -116,3 +116,6 @@ vars.*.yaml
 
 # Local environment settings (see env.example.yaml)
 env.yaml
+
+# Personal Claude Code settings
+.claude/settings.local.json
