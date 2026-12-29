@@ -46,5 +46,5 @@ jobs:
           RENOVATE_REPOSITORIES: kbntx-org/nexus
         run: |
           # renovate: datasource=npm depName=renovate
-          npm install -g renovate@44.247.1
+          npm install -g renovate@44.264.1
           renovate
