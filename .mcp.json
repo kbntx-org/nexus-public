@@ -6,7 +6,17 @@
     },
     "grafana-prod": {
       "type": "http",
-      "url": "http://localhost:8933/mcp"
+      "url": "https://mcp.kbntx.com/grafana",
+      "oauth": {
+        "callbackPort": 8765
+      }
+    },
+    "kubernetes-prod": {
+      "type": "http",
+      "url": "https://mcp.kbntx.com/kubernetes",
+      "oauth": {
+        "callbackPort": 8765
+      }
     },
     "playwright": {
       "type": "http",

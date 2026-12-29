@@ -81,12 +81,12 @@ spec:
       providers:
         - issuer: {{ required "identities.cloudflareAccess.issuer is an output of ../provision" .Values.identities.cloudflareAccess.issuer }}
           audiences:
-            - {{ required "identities.cloudflareAccess.clientId is an output of ../provision" .Values.identities.cloudflareAccess.clientId }}
+            - {{ .Values.identities.cloudflareAccess.audience }}
           jwks:
             remote:
               url: {{ .Values.identities.cloudflareAccess.issuer }}/jwks
       mcp:
-        clientId: {{ .Values.identities.cloudflareAccess.clientId }}
+        clientId: {{ required "identities.cloudflareAccess.clientId is an output of ../provision" .Values.identities.cloudflareAccess.clientId }}
         resourceMetadata:
           scopesSupported:
             - openid

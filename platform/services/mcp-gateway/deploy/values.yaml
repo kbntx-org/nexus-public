@@ -23,6 +23,7 @@ identities:
     enabled: true
     issuer: https://kbntx.cloudflareaccess.com/cdn-cgi/access/sso/oidc/12b8d0227bdf14069eb96e338aac1ef15c210b5d3bec0a53a3ef2c2aed6f45b6
     clientId: 12b8d0227bdf14069eb96e338aac1ef15c210b5d3bec0a53a3ef2c2aed6f45b6
+    audience: http://localhost:8765/callback
   serviceAccount:
     header: X-Kubernetes-Token
     issuer: https://nexus-control-plane.kbntx.com:6443
