@@ -20,7 +20,7 @@ Claude Code's model calls go through a gateway of their own, on the caller's Cla
 - **It has no login of its own**: it is only reachable over WARP, and is of no use without a Claude
   login.
 - **It logs models, tokens, cost, latency, errors and how much of the subscription's limits is
-  used**, never prompts or logins. A Grafana dashboard shows the limits and tokens.
+  used**, never prompts or logins. A Grafana dashboard shows the limits, costs and tokens.
 - **It is separate from the MCP gateway** because long conversations need a larger request limit,
   which applies to a whole gateway.
 

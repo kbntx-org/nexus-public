@@ -1,0 +1,33 @@
+# Prices missing from agentgateway v1.8: delete this file and `modelCatalog` when upgrading to v1.9.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-prices
+data:
+  catalog.json: |
+    {
+      "providers": {
+        "anthropic": {
+          "models": {
+            "claude-opus-5-6": {
+              "rates": {
+                "input": "4",
+                "output": "20",
+                "cacheRead": "0.2",
+                "cacheWrite": "5",
+                "cacheWriteDetails": { "1h": "8" }
+              }
+            },
+            "claude-sonnet-5-6": {
+              "rates": {
+                "input": "2",
+                "output": "10",
+                "cacheRead": "0.1",
+                "cacheWrite": "2.5",
+                "cacheWriteDetails": { "1h": "4" }
+              }
+            }
+          }
+        }
+      }
+    }

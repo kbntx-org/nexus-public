@@ -8,3 +8,8 @@ spec:
   service:
     spec:
       type: ClusterIP
+  modelCatalog:
+    sources:
+      - configMap:
+          name: model-prices
+          key: catalog.json
