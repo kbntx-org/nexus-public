@@ -1,8 +1,5 @@
 agentgateway:
   fullnameOverride: agent-gateway
-  rbac:
-    gatewayNamespaces:
-      - mcp-gateway
   istio:
     enabled: false
   monitoring:

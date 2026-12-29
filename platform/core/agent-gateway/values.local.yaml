@@ -2,10 +2,5 @@ agentgateway-crds:
   enabled: false
 
 agentgateway:
-  rbac:
-    gatewayNamespaces: []
   monitoring:
     enabled: false
-
-networkPolicy:
-  enabled: false

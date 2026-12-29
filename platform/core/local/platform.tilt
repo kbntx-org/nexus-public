@@ -27,10 +27,7 @@ helm_resource(
   'external-secrets',
   root_path('platform/core/external-secrets/deploy'),
   namespace='external-secrets',
-  flags=[
-    '--create-namespace',
-    '--values', root_path('platform/core/external-secrets/deploy/values.local.yaml'),
-  ],
+  flags=['--create-namespace'],
   deps=[root_path('platform/core/external-secrets')],
   labels=['2-Infra'],
 )
@@ -56,7 +53,7 @@ helm_resource(
 helm_resource(
   'vault',
   root_path('platform/core/vault/server'),
-  namespace='default',
+  namespace='vault',
   flags=[
     '--values', root_path('platform/core/vault/server/values.local.yaml'),
     '--create-namespace',
@@ -69,7 +66,8 @@ helm_resource(
 helm_resource(
   'rustfs',
   root_path('platform/core/rustfs'),
-  namespace='default',
+  namespace='monitoring',
+  flags=['--create-namespace'],
   deps=[root_path('platform/core/rustfs')],
   labels=['2-Infra'],
   links=[
@@ -83,7 +81,7 @@ helm_resource(
   'traefik',
   root_path('platform/core/traefik'),
   deps=[root_path('platform/core/traefik')],
-  namespace='traefik',
+  namespace='traefik-ingress',
   flags=[
     '--create-namespace',
     '--values', root_path('platform/core/traefik/values.local.yaml'),
@@ -119,10 +117,7 @@ helm_resource(
   'cloudnative-pg',
   root_path('platform/core/cloudnative-pg'),
   namespace='cloudnative-pg',
-  flags=[
-    '--create-namespace',
-    '--values', root_path('platform/core/cloudnative-pg/values.local.yaml'),
-  ],
+  flags=['--create-namespace'],
   deps=[root_path('platform/core/cloudnative-pg')],
   labels=['2-Infra'],
 )

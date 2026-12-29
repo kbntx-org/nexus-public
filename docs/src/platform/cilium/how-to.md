@@ -8,9 +8,9 @@ Cilium is the network plugin and enforces every chart's network policy.
 
 Copy the closest existing `templates/network-policy.yaml` (a routed app, a database, a multi-pod
 app) and keep one policy per pod. Wrap it in `{{- if .Values.networkPolicy.enabled }}`, set
-`networkPolicy.enabled: true` in `values.yaml` and `false` in `values.local.yaml`. Allow DNS to
-`kube-dns`, then only what the workload talks to: the API server as the `kube-apiserver` entity, the
-internet by port.
+`networkPolicy.enabled: true` in `values.yaml`, and leave it on locally, so Tilt tests the policy
+before production does. Allow DNS to `kube-dns`, then only what the workload talks to: the API
+server as the `kube-apiserver` entity, the internet by port.
 
 ```yaml
 egress:

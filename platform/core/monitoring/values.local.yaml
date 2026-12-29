@@ -13,7 +13,6 @@ postgresCluster:
   storageClass: standard
 
 externalSecrets:
-  vaultServer: http://vault.default.svc.cluster.local:8200
   vaultPath: dev
   vaultRole: admin
 
@@ -75,7 +74,7 @@ mimir-distributed:
       common:
         storage:
           s3:
-            endpoint: rustfs.default.svc.cluster.local:9000
+            endpoint: rustfs.monitoring.svc.cluster.local:9000
             region: us-east-1
             bucket_name: mimir
             insecure: true
@@ -88,7 +87,3 @@ mimir-distributed:
 k8s-monitoring:
   cluster:
     name: local
-
-# Tilt deploys into other namespaces than prod (default, traefik), which the policies would block.
-networkPolicy:
-  enabled: false

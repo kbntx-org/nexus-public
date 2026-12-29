@@ -32,6 +32,6 @@ traefik:
 grafanaDashboards:
   enabled: false
 
-# Tilt deploys into other namespaces than prod (default, traefik), which the policies would block.
+# Browser traffic comes from outside the cluster here, which the policy would block.
 networkPolicy:
   enabled: false

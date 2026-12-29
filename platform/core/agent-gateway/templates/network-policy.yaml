@@ -9,10 +9,11 @@ spec:
       app.kubernetes.io/name: agentgateway
   ingress:
     - fromEndpoints:
-        {{- range .Values.agentgateway.rbac.gatewayNamespaces }}
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: {{ . }}
-        {{- end }}
+            gateway.networking.k8s.io/gateway-class-name: agentgateway
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
       toPorts:
         - ports:
             - port: "9978"

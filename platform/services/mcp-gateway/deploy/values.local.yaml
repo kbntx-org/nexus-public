@@ -8,11 +8,7 @@ ui:
   enabled: true
   ingressHost: mcp-ui.localhost
 
-networkPolicy:
-  enabled: false
-
 externalSecrets:
-  vaultServer: http://vault.default.svc.cluster.local:8200
   vaultPath: dev
   vaultRole: admin
 

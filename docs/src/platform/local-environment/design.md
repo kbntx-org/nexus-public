@@ -33,6 +33,9 @@ the MCP servers are opt-in.
   Talos node in Docker, created by `talosctl cluster create docker`.
 - **Cilium is a Tilt resource**, as in production where ArgoCD installs it: the node has no CNI and
   stays `NotReady`, with every pod `Pending`, until Tilt installs it.
+- **Network policies are on, as in production**, so Traefik and Vault run in the namespaces the
+  policies name. Only Traefik's own policy is off: browser traffic comes from outside the cluster
+  here, not through `cloudflared`.
 - **Talos in Docker needs a recent kernel.** Ubuntu 24.04's 6.8 kernel can't build the node's `/etc`
   overlay, so the VM installs the newer HWE kernel line on its first boot.
 - **A `hostPath` volume lives under `/var/mnt/host-path`** (rustfs uses

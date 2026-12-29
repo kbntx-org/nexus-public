@@ -90,17 +90,19 @@ data:
     fi
 
     echo "Seeding dev/mcp-gateway KV..."
-    if vault kv get dev/mcp-gateway/apiKeys > /dev/null 2>&1; then
-      echo "KV 'dev/mcp-gateway/apiKeys' already exists, skipping."
+    if vault kv get dev/mcp-gateway > /dev/null 2>&1; then
+      echo "KV 'dev/mcp-gateway' already exists, skipping."
     else
-      vault kv put dev/mcp-gateway/apiKeys \
-        local=nexus-local
-    fi
-    if vault kv get dev/mcp-gateway/credentials > /dev/null 2>&1; then
-      echo "KV 'dev/mcp-gateway/credentials' already exists, skipping."
-    else
-      vault kv put dev/mcp-gateway/credentials \
-        grafanaBasicAuth="$(printf admin:admin | base64)"
+      vault kv put dev/mcp-gateway - <<EOF
+    {
+      "apiKeys": {
+        "local": "nexus-local"
+      },
+      "credentials": {
+        "grafanaBasicAuth": "$(printf admin:admin | base64)"
+      }
+    }
+    EOF
     fi
 
     echo "Vault seeding complete."
