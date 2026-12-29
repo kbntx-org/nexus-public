@@ -14,7 +14,7 @@ because it is:
 
 ## References
 
-- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/agentgateway" target="_blank" rel="noopener"><code>platform/core/agentgateway/</code></a>
+- <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/agent-gateway" target="_blank" rel="noopener"><code>platform/core/agent-gateway/</code></a>
   — controller, gateway and its ingress
 - <a href="https://github.com/kbntx-org/nexus/tree/main/platform/core/gateway-api" target="_blank" rel="noopener"><code>platform/core/gateway-api/</code></a>
   — Gateway API resource types

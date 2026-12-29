@@ -8,9 +8,10 @@ ui:
   enabled: false
 
 agentgateway:
+  fullnameOverride: agent-gateway
   rbac:
     gatewayNamespaces:
-      - agentgateway
+      - agent-gateway
   istio:
     enabled: false
   monitoring:

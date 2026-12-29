@@ -2,13 +2,13 @@
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
 metadata:
-  name: agentgateway
+  name: agent-gateway
 spec:
   allowCrossNamespaceImport: true
   instanceSelector:
     matchLabels:
       instance: grafana
   configMapRef:
-    name: agentgateway-dashboard
+    name: agent-gateway-dashboard
     key: agentgateway.json
 {{- end }}
