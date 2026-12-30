@@ -248,6 +248,8 @@ mimir-distributed:
             secret_access_key: ${S3_SECRET_ACCESS_KEY}
       limits:
         compactor_blocks_retention_period: 360h
+        # No effect from Mimir 3.3, where it is always on: delete it when upgrading.
+        enabled_promql_extended_range_selectors: anchored
   ingester:
     replicas: 1
     zoneAwareReplication:
