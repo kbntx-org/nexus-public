@@ -1,8 +1,10 @@
 locals {
-  cluster_name       = "nexus"
-  cluster_endpoint   = "https://nexus-control-plane.kbntx.com:6443"
-  kubernetes_version = "v1.36.4"
-  talos_version      = "v1.14.8"
+  versions_file      = file("${path.module}/../../../../.config/mise/conf.d/kubernetes.toml")
+  kubernetes_version = regex("(?m)^kubernetes_version = \"(.+)\"$", local.versions_file)[0]
+  talos_version      = regex("(?m)^talos_version = \"(.+)\"$", local.versions_file)[0]
+
+  cluster_name     = "nexus"
+  cluster_endpoint = "https://nexus-control-plane.kbntx.com:6443"
 
   # Format of the generated machine config. It stays at the version the cluster was created with.
   talos_config_version = "v1.14"

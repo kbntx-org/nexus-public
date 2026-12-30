@@ -6,6 +6,14 @@ Platform work only, with WARP on. For volumes, see [Incus CSI](../incus-csi/how-
 run from your machine with an Incus remote named `nuc`, the R2 state credentials
 (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) and the stack's `TF_VAR_*`.
 
+Atlantis's Vault key holds these variables. Load them into the current shell, with a token that can
+read it:
+
+```sh
+export VAULT_ADDR=<vault-addr> VAULT_TOKEN=<vault-token>
+source tools/load-atlantis-env.sh
+```
+
 ## Get the kubeconfig and talosconfig
 
 In `platform/core/kubernetes/provision/`:
@@ -18,8 +26,15 @@ export KUBECONFIG="$HOME/.kube/nexus" TALOSCONFIG="$HOME/.talos/nexus"
 
 ## Upgrade Talos or Kubernetes
 
-Bump `talos_version` (never `talos_config_version`) or `kubernetes_version` in `main.tofu`, and
-`talosctl` in `mise.toml` with Talos, then `tofu apply`. Each node reboots in turn with its pods.
+Bump `talos_version` or `kubernetes_version` in `.config/mise/conf.d/kubernetes.toml`, which the
+local cluster and the Incus CSI tests read too, and `talosctl` in `mise.toml` with Talos. Leave
+`talos_config_version` alone. Then `tofu apply` from your machine, not Atlantis.
+
+A Talos upgrade reboots the nodes with their pods:
+[unseal Vault](../vault/how-to.md#unseal-vault-platform) afterwards, and check whether
+[Kata](../kata/how-to.md#upgrade-kata-platform) changed. Kubernetes moves one minor version at a
+time. The Talos provider in `providers.tofu` must support both new versions, or the apply stops
+before upgrading Kubernetes.
 
 ## Restart the NUC
 
@@ -47,5 +62,5 @@ How it works: [Kubernetes design](design.md).
 
 ## References
 
-- <a href="https://github.com/kbntx-org/nexus/blob/main/platform/core/kubernetes/provision/main.tofu" target="_blank" rel="noopener"><code>provision/main.tofu</code></a>
+- <a href="https://github.com/kbntx-org/nexus/blob/main/.config/mise/conf.d/kubernetes.toml" target="_blank" rel="noopener"><code>conf.d/kubernetes.toml</code></a>
   — versions

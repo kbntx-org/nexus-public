@@ -11,7 +11,7 @@ REGISTRY_IP="10.5.0.250"
 REGISTRY_PORT="5000"
 BUILDER_NAME="local-builder"
 BUILDER_IP="10.5.0.251"
-KUBERNETES_VERSION="v1.36.4"
+VERSIONS_FILE="${REPO_ROOT}/.config/mise/conf.d/kubernetes.toml"
 NODE_CPUS="12"
 NODE_MEMORY="24GiB"
 HOST_PATH_VOLUME="host-path"
@@ -107,11 +107,14 @@ create_cluster() {
     return
   fi
 
-  echo "Creating Talos cluster '${CLUSTER_NAME}' (Kubernetes ${KUBERNETES_VERSION})..."
+  local kubernetesVersion
+  kubernetesVersion="$(mise config get --file "${VERSIONS_FILE}" vars.kubernetes_version)"
+
+  echo "Creating Talos cluster '${CLUSTER_NAME}' (Kubernetes ${kubernetesVersion})..."
   talosctl cluster create docker \
     --name "${CLUSTER_NAME}" \
     --subnet "${CLUSTER_SUBNET}" \
-    --kubernetes-version "${KUBERNETES_VERSION}" \
+    --kubernetes-version "${kubernetesVersion}" \
     --workers 0 \
     --cpus-controlplanes "${NODE_CPUS}" \
     --memory-controlplanes "${NODE_MEMORY}" \

@@ -18,6 +18,7 @@ projects:
     autoplan:
       when_modified:
         - '**/*'
+        - '../../../../.config/mise/conf.d/kubernetes.toml'
 
   - name: zot
     dir: platform/core/zot
