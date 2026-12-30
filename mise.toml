@@ -15,7 +15,7 @@ lockfile_platforms = [
 
 [tools]
 opentofu = "1.13.9"
-tilt = "0.37.9"
+tilt = "0.38.0"
 kubectl = "1.37.4"
 mkcert = "1.4.4"
 github-cli = "2.108.0"

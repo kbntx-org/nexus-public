@@ -549,39 +549,39 @@ url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/9279520
 provenance = "cosign"
 
 [[tools.tilt]]
-version = "0.37.9"
+version = "0.38.0"
 backend = "aqua:tilt-dev/tilt"
-specifiers = ["0.37.9"]
+specifiers = ["0.38.0"]
 
 [tools.tilt."platforms.linux-arm64"]
-checksum = "sha256:fb180544da945f346757eb64e12f23f5105a6b0ed67846845057861c99cb8d23"
-url = "https://github.com/tilt-dev/tilt/releases/download/v0.37.9/tilt.0.37.9.linux.arm64.tar.gz"
-url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/745905356"
+checksum = "sha256:73d77eb5f1a3e7677006c2e624c0373585840d306c4c0f84d5d054c174306952"
+url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.linux.arm64.tar.gz"
+url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135654"
 
 [tools.tilt."platforms.linux-arm64-musl"]
-checksum = "sha256:fb180544da945f346757eb64e12f23f5105a6b0ed67846845057861c99cb8d23"
-url = "https://github.com/tilt-dev/tilt/releases/download/v0.37.9/tilt.0.37.9.linux.arm64.tar.gz"
-url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/745905356"
+checksum = "sha256:73d77eb5f1a3e7677006c2e624c0373585840d306c4c0f84d5d054c174306952"
+url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.linux.arm64.tar.gz"
+url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135654"
 
 [tools.tilt."platforms.linux-x64"]
-checksum = "sha256:e70bb856b8e1cddb249b1e4231c1b1edca1f78167415effbdc9a1e893b6b9a19"
-url = "https://github.com/tilt-dev/tilt/releases/download/v0.37.9/tilt.0.37.9.linux.x86_64.tar.gz"
-url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/745905350"
+checksum = "sha256:678bb3fbe9fe4ce6a62f67fd7c560cdc661b324a72e82cfd57e2e9b20ff03261"
+url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.linux.x86_64.tar.gz"
+url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135756"
 
 [tools.tilt."platforms.linux-x64-musl"]
-checksum = "sha256:e70bb856b8e1cddb249b1e4231c1b1edca1f78167415effbdc9a1e893b6b9a19"
-url = "https://github.com/tilt-dev/tilt/releases/download/v0.37.9/tilt.0.37.9.linux.x86_64.tar.gz"
-url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/745905350"
+checksum = "sha256:678bb3fbe9fe4ce6a62f67fd7c560cdc661b324a72e82cfd57e2e9b20ff03261"
+url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.linux.x86_64.tar.gz"
+url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135756"
 
 [tools.tilt."platforms.macos-arm64"]
-checksum = "sha256:b3a3ad44f6c2d92abb49191a2e0dfa16dd1d84a367c97d83074e46af347a0426"
-url = "https://github.com/tilt-dev/tilt/releases/download/v0.37.9/tilt.0.37.9.mac.arm64.tar.gz"
-url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/745905426"
+checksum = "sha256:593af4077e82f6bebdce0a4ab2aef6b809f1c4103993b6b0bd561b013be6b7e3"
+url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.mac.arm64.tar.gz"
+url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135657"
 
 [tools.tilt."platforms.macos-x64"]
-checksum = "sha256:e8d6a3bddf0118fa1d46e1090608762d07b33cb0dab8578b17bf001979172ced"
-url = "https://github.com/tilt-dev/tilt/releases/download/v0.37.9/tilt.0.37.9.mac.x86_64.tar.gz"
-url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/745905439"
+checksum = "sha256:e27349c32b302988245bf3ab75682566cd1cd51eaa6b2dd507220040e30be1ca"
+url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.mac.x86_64.tar.gz"
+url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135658"
 
 [[tools.uv]]
 version = "0.13.13"
