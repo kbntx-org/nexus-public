@@ -8,3 +8,21 @@ networkPolicy:
   enabled: true
 
 maxRequestSize: 32Mi
+
+externalSecrets:
+  vaultServer: http://vault.vault.svc:8200
+  vaultPath: platform
+  vaultRole: eso
+
+placeholderToken: placeholder
+
+identities:
+  apiKey:
+    header: X-Gateway-Key
+  serviceAccount:
+    header: X-Kubernetes-Token
+    issuer: https://nexus-control-plane.kbntx.com:6443
+    jwksUrl: http://service-account-keys.agent-gateway.svc.cluster.local:8001/openid/v1/jwks
+    audience: llm-gateway
+    callers:
+      - system:serviceaccount:workspace:workspace

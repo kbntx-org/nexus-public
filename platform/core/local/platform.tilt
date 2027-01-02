@@ -185,6 +185,6 @@ helm_resource(
     '--create-namespace',
   ],
   deps=[root_path('platform/services/llm-gateway')],
-  resource_deps=['agent-gateway', 'traefik'],
+  resource_deps=['agent-gateway', 'external-secrets', 'traefik', 'vault'],
   labels=['2-Infra'],
 )

@@ -2,3 +2,11 @@ ingressHost: llm.localhost
 
 certificate:
   enabled: false
+
+externalSecrets:
+  vaultPath: dev
+  vaultRole: admin
+
+identities:
+  serviceAccount:
+    issuer: https://10.5.0.2:6443

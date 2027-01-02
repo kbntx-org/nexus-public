@@ -96,10 +96,26 @@ data:
       vault kv put dev/mcp-gateway - <<EOF
     {
       "apiKeys": {
-        "local": "nexus-local"
+        "local": { "key": "nexus-local", "team": "platform" }
       },
       "credentials": {
         "grafanaBasicAuth": "$(printf admin:admin | base64)"
+      }
+    }
+    EOF
+    fi
+
+    echo "Seeding dev/llm-gateway KV..."
+    if vault kv get dev/llm-gateway > /dev/null 2>&1; then
+      echo "KV 'dev/llm-gateway' already exists, skipping."
+    else
+      vault kv put dev/llm-gateway - <<EOF
+    {
+      "apiKeys": {
+        "local": { "key": "nexus-local", "team": "platform" }
+      },
+      "credentials": {
+        "claudeOauthToken": "replace-me"
       }
     }
     EOF

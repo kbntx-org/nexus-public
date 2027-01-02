@@ -12,3 +12,22 @@ spec:
         /v1/messages: Messages
         /v1/messages/count_tokens: AnthropicTokenCount
         "*": Passthrough
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: anthropic-managed
+spec:
+  ai:
+    provider:
+      anthropic: {}
+  policies:
+    auth:
+      secretRef:
+        name: anthropic-credentials
+        key: claudeOauthToken
+    ai:
+      routes:
+        /v1/messages: Messages
+        /v1/messages/count_tokens: AnthropicTokenCount
+        "*": Passthrough

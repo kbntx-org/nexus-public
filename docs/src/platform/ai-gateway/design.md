@@ -12,13 +12,20 @@ because it is:
   up every server and its credentials.
 - **Free and open source**, and it runs in our cluster.
 
-Claude Code's model calls go through a gateway of their own, on the caller's Claude login:
+Claude Code's model calls go through a gateway of their own. The Claude login a caller sends picks
+the route:
 
-- **The gateway holds no Anthropic key.** It forwards the login to Anthropic, so usage counts
-  against the caller's subscription, and the costs it reports are API list prices, not what is
-  billed.
-- **It has no login of its own**: it is only reachable over WARP, and is of no use without a Claude
-  login.
+- **Its own login**: the gateway forwards it to Anthropic, so usage counts against the caller's
+  subscription. This route has no login of its own: it is only reachable over WARP, and is of no use
+  without a Claude login.
+- **The word `placeholder`**: the gateway replaces it with the Claude login it holds, so agents
+  never see the real one. The caller must log in with a Kubernetes service account token, as on the
+  MCP gateway, or an API key in the `X-Gateway-Key` header. The gateway removes either one before
+  forwarding.
+
+For both routes:
+
+- **Costs are API list prices**, not what is billed.
 - **It logs models, tokens, cost, latency, errors and how much of the subscription's limits is
   used**, never prompts or logins. A Grafana dashboard shows the limits, costs and tokens.
 - **It is separate from the MCP gateway** because long conversations need a larger request limit,
@@ -31,6 +38,9 @@ Every caller uses the same MCP URLs, and each kind logs in its own way:
   `X-Kubernetes-Token` header, set up in `.mcp.agent.json`. It is short-lived, so they hold no
   long-lived secret. Only the service accounts listed in the gateway's values get in.
 - **Anything else** sends an API key in the `X-Api-Key` header.
+
+The login is set on each route, and the MCP gateway refuses any request that no login has
+identified, so a route added without one is closed instead of open.
 
 ## Decisions and gotchas
 

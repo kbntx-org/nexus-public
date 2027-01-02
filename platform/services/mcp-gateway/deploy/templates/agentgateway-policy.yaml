@@ -17,6 +17,22 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
+  name: require-identity
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: mcp-gateway
+  traffic:
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - has(jwt.sub) || has(apiKey.user)
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
   name: api-key
 spec:
   targetSelectors:

@@ -14,3 +14,53 @@ spec:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: anthropic
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: anthropic-managed-api-key
+  labels:
+    authentication: api-key
+spec:
+  parentRefs:
+    - name: llm-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+          headers:
+            - name: Authorization
+              value: Bearer {{ .Values.placeholderToken }}
+            - type: RegularExpression
+              name: {{ .Values.identities.apiKey.header }}
+              value: .+
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: anthropic-managed
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: anthropic-managed-service-account
+  labels:
+    authentication: service-account
+spec:
+  parentRefs:
+    - name: llm-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+          headers:
+            - name: Authorization
+              value: Bearer {{ .Values.placeholderToken }}
+            - type: RegularExpression
+              name: {{ .Values.identities.serviceAccount.header }}
+              value: .+
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: anthropic-managed

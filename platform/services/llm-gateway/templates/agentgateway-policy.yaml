@@ -32,3 +32,69 @@ spec:
             expression: double(response.headers["anthropic-ratelimit-unified-7d-utilization"])
           - name: plan.seven_day.reset
             expression: int(response.headers["anthropic-ratelimit-unified-7d-reset"])
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: require-identity
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: anthropic-managed
+  backend:
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - has(jwt.sub) || has(apiKey.user)
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: api-key
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        authentication: api-key
+  traffic:
+    apiKeyAuthentication:
+      mode: Strict
+      location:
+        header:
+          name: {{ .Values.identities.apiKey.header }}
+      secretRef:
+        name: api-keys
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: service-account
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        authentication: service-account
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      location:
+        header:
+          name: {{ .Values.identities.serviceAccount.header }}
+      providers:
+        - issuer: {{ .Values.identities.serviceAccount.issuer }}
+          audiences:
+            - {{ .Values.identities.serviceAccount.audience }}
+          jwks:
+            remote:
+              url: {{ .Values.identities.serviceAccount.jwksUrl }}
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          {{- range .Values.identities.serviceAccount.callers }}
+          - jwt.sub == {{ . | quote }}
+          {{- end }}
