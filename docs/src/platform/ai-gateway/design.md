@@ -35,8 +35,8 @@ Every caller uses the same MCP URLs, and each kind logs in its own way:
 
 - **People** use Cloudflare Access, in their browser.
 - **Agents in the cluster** send their pod's Kubernetes service account token in the
-  `X-Kubernetes-Token` header, set up in `.mcp.agent.json`. It is short-lived, so they hold no
-  long-lived secret. Only the service accounts listed in the gateway's values get in.
+  `X-Kubernetes-Token` header, which `.mcp.json` adds when the pod has one. It is short-lived, so
+  they hold no long-lived secret. Only the service accounts listed in the gateway's values get in.
 - **Anything else** sends an API key in the `X-Api-Key` header.
 
 The login is set on each route, and the MCP gateway refuses any request that no login has

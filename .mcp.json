@@ -5,7 +5,8 @@
       "url": "https://mcp.kbntx.com/argocd",
       "oauth": {
         "callbackPort": 8765
-      }
+      },
+      "headersHelper": "tools/mcp-gateway-headers.sh"
     },
     "grafana-local": {
       "type": "http",
@@ -16,21 +17,24 @@
       "url": "https://mcp.kbntx.com/grafana",
       "oauth": {
         "callbackPort": 8765
-      }
+      },
+      "headersHelper": "tools/mcp-gateway-headers.sh"
     },
     "kubernetes-prod": {
       "type": "http",
       "url": "https://mcp.kbntx.com/kubernetes",
       "oauth": {
         "callbackPort": 8765
-      }
+      },
+      "headersHelper": "tools/mcp-gateway-headers.sh"
     },
     "opentofu": {
       "type": "http",
       "url": "https://mcp.kbntx.com/opentofu",
       "oauth": {
         "callbackPort": 8765
-      }
+      },
+      "headersHelper": "tools/mcp-gateway-headers.sh"
     },
     "playwright": {
       "type": "http",

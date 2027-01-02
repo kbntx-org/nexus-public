@@ -5,6 +5,14 @@
   "sandbox": {
     "enabled": true
   },
+  "enabledMcpjsonServers": [
+    "argocd-prod",
+    "grafana-local",
+    "grafana-prod",
+    "kubernetes-prod",
+    "opentofu",
+    "playwright"
+  ],
   "permissions": {
     "allow": ["WebFetch(domain:docs.github.com)"],
     "deny": [

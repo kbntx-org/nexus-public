@@ -1,0 +1,7 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm.kbntx.com",
+    "CLAUDE_CODE_OAUTH_TOKEN": "placeholder"
+  },
+  "customHeadersHelper": "printf '{\"X-Kubernetes-Token\":\"%s\"}' \"$(cat /var/run/secrets/llm-gateway/token)\""
+}

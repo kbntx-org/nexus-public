@@ -35,6 +35,13 @@ spec:
                   path: token
                   audience: mcp-gateway
                   expirationSeconds: 86400
+        - name: llm-gateway-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: llm-gateway
+                  expirationSeconds: 86400
       containers:
         - name: workspace
           image: "{{ .Values.sandboxImage.repository }}:{{ .Values.sandboxImage.tag }}"
@@ -72,6 +79,13 @@ spec:
               readOnly: true
             - name: mcp-gateway-token
               mountPath: /var/run/secrets/mcp-gateway
+              readOnly: true
+            - name: llm-gateway-token
+              mountPath: /var/run/secrets/llm-gateway
+              readOnly: true
+            - name: bootstrap
+              mountPath: /etc/claude-code/managed-settings.json
+              subPath: managed-settings.json
               readOnly: true
           volumeDevices:
             - name: disk

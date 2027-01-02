@@ -56,6 +56,11 @@ cd "${CHECKOUT_PATH}"
 mise trust
 mise install
 
+claude_config="${HOME}/.claude.json"
+[ -s "${claude_config}" ] || echo '{}' >"${claude_config}"
+yq --inplace --input-format json --output-format json \
+  '.projects[strenv(CHECKOUT_PATH)].hasTrustDialogAccepted = true' "${claude_config}"
+
 mkdir -p "${HOME}/.docker/cli-plugins"
 ln -sf "$(mise which docker-compose)" "${HOME}/.docker/cli-plugins/docker-compose"
 ln -sf "$(mise which docker-buildx)" "${HOME}/.docker/cli-plugins/docker-buildx"

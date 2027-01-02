@@ -15,10 +15,15 @@ a non-default port with keys from Vault, through the Service's cluster DNS name.
 
 ## Decisions and gotchas
 
-- **One disk for the home folder and Docker's data**: the checkout, the Claude login, tool installs,
-  images and containers survive a pod restart. The pod gets
+- **One disk for the home folder and Docker's data**: the checkout, tool installs, images and
+  containers survive a pod restart. The pod gets
   [the disk itself](../kata/how-to.md#use-a-fast-disk), because a normal volume is slow under Kata,
   and mounts it before Docker starts.
+- **No Claude login in the pod**: managed settings, which apply to every session, SSH included, make
+  Claude Code send a placeholder and the pod's service account token. The
+  [AI gateway](../ai-gateway/design.md) swaps them for the real login.
+- **The checkout is trusted at startup**: Claude Code otherwise waits for someone to accept it
+  before it logs in to the MCP servers.
 - **No auto-sync** (`autoSync: false` in its `argo.yaml`): its live state changes by hand, so a
   deploy reaches `nexus-manifests` but rolls out only on a manual sync from the ArgoCD UI.
 - **Tools come from the checkout's `mise.toml`**, like everywhere else: the bootstrap installs them
