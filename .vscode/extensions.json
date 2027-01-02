@@ -1,0 +1,22 @@
+{
+  "recommendations": [
+    "angular.ng-template",
+    "anthropic.claude-code",
+    "bradlc.vscode-tailwindcss",
+    "christian-kohler.path-intellisense",
+    "docker.docker",
+    "eamodio.gitlens",
+    "editorconfig.editorconfig",
+    "github.vscode-github-actions",
+    "golang.go",
+    "mhutchie.git-graph",
+    "mrmlnc.vscode-scss",
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    "ms-python.python",
+    "opentofu.vscode-opentofu",
+    "oxc.oxc-vscode",
+    "pkief.material-icon-theme",
+    "redhat.vscode-yaml",
+    "tilt-dev.tiltfile"
+  ]
+}
